@@ -1,0 +1,38 @@
+name: Build iOS debug IPA
+
+# ساخت نسخه دیباگ IPA روی مک (GitHub Actions) — از تب Actions اجرا کنید.
+on:
+  workflow_dispatch:
+
+jobs:
+  ios-debug:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.1'
+          channel: stable
+          cache: true
+
+      - name: Flutter pub get
+        run: flutter pub get
+
+      - name: Build iOS (debug, unsigned)
+        run: flutter build ios --debug --no-codesign
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr Arayeshyar-debug-unsigned.ipa Payload
+          ls -lh Arayeshyar-debug-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arayeshyar-debug-ipa
+          path: Arayeshyar-debug-unsigned.ipa
+          retention-days: 14

@@ -5,6 +5,58 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app_theme.dart';
+import 'icons.dart';
+
+/// ---- Responsive helpers ---------------------------------------------------
+/// Small phones (≤ 360dp), regular phones, and large phones / tablets get
+/// slightly different page paddings so content always breathes.
+class Layout {
+  Layout._();
+
+  static double width(BuildContext c) => MediaQuery.sizeOf(c).width;
+  static bool compact(BuildContext c) => width(c) < 360;
+  static bool wide(BuildContext c) => width(c) >= 600;
+
+  /// Max content width on very wide screens (keeps lines readable).
+  static double contentMax(BuildContext c) => wide(c) ? 620 : double.infinity;
+
+  /// Horizontal page padding for the current screen size. On tablets and very
+  /// wide phones the content is centred at [contentMax].
+  static double side(BuildContext c) {
+    final w = width(c);
+    final base = compact(c) ? 14.0 : (wide(c) ? 26.0 : 18.0);
+    if (!wide(c)) return base;
+    final centered = (w - contentMax(c)) / 2;
+    return centered > base ? centered : base;
+  }
+
+  static double gap(BuildContext c) => compact(c) ? 0.85 : 1.0;
+
+  static EdgeInsets page(BuildContext c, {double top = 0, double bottom = 30}) =>
+      EdgeInsets.fromLTRB(side(c), top, side(c), bottom);
+}
+
+/// Centers page content and caps its width on tablets / big phones.
+/// Shrink-wraps vertically so it is safe inside bottom bars and columns.
+class PageWidth extends StatelessWidget {
+  const PageWidth({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final maxW = Layout.contentMax(context);
+    if (maxW == double.infinity) return child;
+    return Align(
+      alignment: Alignment.bottomCenter,
+      heightFactor: 1.0,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxW),
+        child: child,
+      ),
+    );
+  }
+}
 
 /// ---- Animated liquid background -----------------------------------------
 class LiquidBackground extends StatefulWidget {
@@ -112,6 +164,8 @@ class _BlobPainter extends CustomPainter {
 }
 
 /// ---- Glass panel ---------------------------------------------------------
+/// Liquid-glass surface: backdrop blur + tinted gradient + gradient rim light +
+/// a thin specular highlight on the top edge. No drop shadows.
 class GlassPanel extends StatelessWidget {
   const GlassPanel({
     super.key,
@@ -142,6 +196,8 @@ class GlassPanel extends StatelessWidget {
   final VoidCallback? onTapDown;
   final double? width;
   final double? height;
+
+  /// Optional accent tint blended into the glass surface (no outer glow).
   final Color? glow;
   final bool specular;
   final EdgeInsetsGeometry? margin;
@@ -149,6 +205,26 @@ class GlassPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final br = BorderRadius.circular(radius);
+    final baseGradient = gradient ??
+        LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: tint + 0.035),
+            Colors.white.withValues(alpha: tint * 0.45),
+          ],
+        );
+    final fill = glow == null
+        ? baseGradient
+        : LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color.alphaBlend(glow!.withValues(alpha: 0.10), Colors.white.withValues(alpha: tint + 0.035)),
+              Color.alphaBlend(glow!.withValues(alpha: 0.04), Colors.white.withValues(alpha: tint * 0.45)),
+            ],
+          );
+
     Widget panel = ClipRRect(
       borderRadius: br,
       child: BackdropFilter(
@@ -159,15 +235,7 @@ class GlassPanel extends StatelessWidget {
           padding: padding,
           decoration: BoxDecoration(
             borderRadius: br,
-            gradient: gradient ??
-                LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(alpha: tint + 0.035),
-                    Colors.white.withValues(alpha: tint * 0.45),
-                  ],
-                ),
+            gradient: fill,
           ),
           child: child,
         ),
@@ -182,14 +250,16 @@ class GlassPanel extends StatelessWidget {
             top: 0.8,
             left: radius * 0.8,
             right: radius * 0.8,
-            child: Container(
-              height: 1,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [
-                  Colors.white.withValues(alpha: 0.0),
-                  Colors.white.withValues(alpha: 0.55),
-                  Colors.white.withValues(alpha: 0.0),
-                ]),
+            child: IgnorePointer(
+              child: Container(
+                height: 1,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: [
+                    Colors.white.withValues(alpha: 0.0),
+                    Colors.white.withValues(alpha: 0.55),
+                    Colors.white.withValues(alpha: 0.0),
+                  ]),
+                ),
               ),
             ),
           ),
@@ -201,22 +271,6 @@ class GlassPanel extends StatelessWidget {
           ),
         ),
       ],
-    );
-
-    panel = Container(
-      decoration: BoxDecoration(
-        borderRadius: br,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.30),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
-          ),
-          if (glow != null)
-            BoxShadow(color: glow!.withValues(alpha: 0.22), blurRadius: 34, spreadRadius: 1),
-        ],
-      ),
-      child: panel,
     );
 
     if (onTap != null) {
@@ -303,16 +357,20 @@ class GlassButton extends StatelessWidget {
     this.loading = false,
     this.radius = 18,
     this.color,
+    this.mirrorIcon = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
-  final IconData? icon;
+  final AppIconData? icon;
   final double height;
   final bool primary;
   final bool loading;
   final double radius;
   final Color? color;
+
+  /// Mirror the icon in RTL (only for directional arrows).
+  final bool mirrorIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -328,15 +386,19 @@ class GlassButton extends StatelessWidget {
             child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF0B0C14)),
           )
         else if (icon != null) ...[
-          Icon(icon, size: 19, color: primary ? const Color(0xFF0B0C14) : C.ink),
+          AppIcon(icon!, size: 19, color: primary ? const Color(0xFF0B0C14) : C.ink, mirror: mirrorIcon),
           const SizedBox(width: 8),
         ],
         if (!loading)
-          Text(
-            label,
-            style: T.h3.copyWith(
-              color: primary ? const Color(0xFF0B0C14) : C.ink,
-              fontWeight: FontWeight.w700,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: T.h3.copyWith(
+                color: primary ? const Color(0xFF0B0C14) : C.ink,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
       ],
@@ -346,21 +408,15 @@ class GlassButton extends StatelessWidget {
         ? Container(
             height: height,
             alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(radius),
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color.lerp(base, Colors.white, 0.16)!, base],
+                colors: [Color.lerp(base, Colors.white, 0.18)!, base],
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: base.withValues(alpha: enabled ? 0.38 : 0.12),
-                  blurRadius: 26,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-              border: Border.all(color: Colors.white.withValues(alpha: 0.25), width: 1),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.28), width: 1),
             ),
             child: child,
           )
@@ -369,7 +425,7 @@ class GlassButton extends StatelessWidget {
             radius: radius,
             blur: 18,
             tint: 0.07,
-            padding: EdgeInsets.zero,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Center(child: child),
           );
 
@@ -394,13 +450,15 @@ class GlassIconButton extends StatelessWidget {
     this.size = 44,
     this.color,
     this.tooltip,
+    this.mirror = false,
   });
 
-  final IconData icon;
+  final AppIconData icon;
   final VoidCallback? onTap;
   final double size;
   final Color? color;
   final String? tooltip;
+  final bool mirror;
 
   @override
   Widget build(BuildContext context) {
@@ -412,7 +470,9 @@ class GlassIconButton extends StatelessWidget {
       tint: 0.06,
       padding: EdgeInsets.zero,
       onTap: onTap,
-      child: Center(child: Icon(icon, size: size * 0.45, color: color ?? C.ink)),
+      child: Center(
+        child: AppIcon(icon, size: size * 0.46, color: color ?? C.ink, mirror: mirror),
+      ),
     );
     return tooltip == null ? w : Tooltip(message: tooltip!, child: w);
   }
@@ -458,8 +518,8 @@ class GlassField extends StatelessWidget {
     return GlassPanel(
       radius: 18,
       blur: 14,
-      tint: 0.045,
-      borderOpacity: 0.11,
+      tint: 0.05,
+      borderOpacity: 0.12,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -473,29 +533,29 @@ class GlassField extends StatelessWidget {
                 child: Material(
                   color: Colors.transparent,
                   child: TextField(
-                  controller: controller,
-                  keyboardType: keyboardType,
-                  maxLines: maxLines,
-                  onChanged: onChanged,
-                  enabled: enabled,
-                  readOnly: readOnly,
-                  onTap: onTap,
-                  obscureText: obscure,
-                  textAlign: textAlign,
-                  textDirection: textAlign == TextAlign.left
-                      ? TextDirection.ltr
-                      : TextDirection.rtl,
-                  inputFormatters: inputFormatters,
-                  style: T.body.copyWith(fontSize: 14.5, fontWeight: FontWeight.w500),
-                  cursorColor: C.accent,
-                  decoration: InputDecoration(
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                    border: InputBorder.none,
-                    hintText: hint,
-                    hintStyle: T.body2.copyWith(color: C.ink3.withValues(alpha: 0.7)),
+                    controller: controller,
+                    keyboardType: keyboardType,
+                    maxLines: maxLines,
+                    onChanged: onChanged,
+                    enabled: enabled,
+                    readOnly: readOnly,
+                    onTap: onTap,
+                    obscureText: obscure,
+                    textAlign: textAlign,
+                    textDirection: textAlign == TextAlign.left
+                        ? TextDirection.ltr
+                        : TextDirection.rtl,
+                    inputFormatters: inputFormatters,
+                    style: T.body.copyWith(fontSize: 15, fontWeight: FontWeight.w500),
+                    cursorColor: C.accent,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                      border: InputBorder.none,
+                      hintText: hint,
+                      hintStyle: T.body2.copyWith(color: C.ink3.withValues(alpha: 0.8)),
+                    ),
                   ),
-                ),
                 ),
               ),
               if (suffix != null) ...[const SizedBox(width: 8), suffix!],
@@ -521,7 +581,7 @@ class GlassSelect extends StatelessWidget {
   final String label;
   final String? value;
   final VoidCallback? onTap;
-  final IconData? icon;
+  final AppIconData? icon;
   final Color? valueColor;
   final String placeholder;
 
@@ -530,14 +590,14 @@ class GlassSelect extends StatelessWidget {
     return GlassPanel(
       radius: 18,
       blur: 14,
-      tint: 0.045,
-      borderOpacity: 0.11,
+      tint: 0.05,
+      borderOpacity: 0.12,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       onTap: onTap,
       child: Row(
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 17, color: C.ink3),
+            AppIcon(icon!, size: 18, color: C.ink3),
             const SizedBox(width: 8),
           ],
           Expanded(
@@ -552,7 +612,7 @@ class GlassSelect extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: T.body.copyWith(
-                    fontSize: 14,
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w500,
                     color: value == null ? C.ink3 : (valueColor ?? C.ink),
                   ),
@@ -560,7 +620,7 @@ class GlassSelect extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: C.ink3),
+          const AppIcon(Hi.chevronDown, size: 18, color: C.ink3),
         ],
       ),
     );
@@ -582,7 +642,7 @@ class GlassChip extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
   final Color? color;
-  final IconData? icon;
+  final AppIconData? icon;
   final bool dense;
 
   @override
@@ -591,28 +651,28 @@ class GlassChip extends StatelessWidget {
     return GlassPanel(
       radius: 100,
       blur: 12,
-      tint: selected ? 0.10 : 0.04,
-      borderOpacity: selected ? 0.30 : 0.10,
+      tint: selected ? 0.10 : 0.045,
+      borderOpacity: selected ? 0.32 : 0.12,
       gradient: selected
           ? LinearGradient(colors: [
               base.withValues(alpha: 0.30),
               base.withValues(alpha: 0.12),
             ])
           : null,
-      padding: EdgeInsets.symmetric(horizontal: dense ? 10 : 14, vertical: dense ? 6 : 9),
+      padding: EdgeInsets.symmetric(horizontal: dense ? 11 : 14, vertical: dense ? 7 : 9),
       onTap: onTap,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: selected ? base : C.ink2),
+            AppIcon(icon!, size: 14, color: selected ? base : C.ink2),
             const SizedBox(width: 5),
           ],
           Text(
             label,
             style: T.body.copyWith(
-              fontSize: dense ? 11.5 : 12.5,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+              fontSize: dense ? 12 : 13,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               color: selected ? Colors.white : C.ink2,
             ),
           ),
@@ -652,32 +712,23 @@ class GlassSegmented extends StatelessWidget {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,
-                height: 38,
+                height: 40,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(100),
                   gradient: sel
-                      ? const LinearGradient(colors: [Color(0xFF5B58C8), Color(0xFF423CA8)])
+                      ? const LinearGradient(colors: [Color(0xFF6C69DC), Color(0xFF4B44C0)])
                       : null,
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: sel ? 0.22 : 0),
+                    color: Colors.white.withValues(alpha: sel ? 0.28 : 0),
                     width: 1,
                   ),
-                  boxShadow: sel
-                      ? [
-                          BoxShadow(
-                            color: C.accentDeep.withValues(alpha: 0.5),
-                            blurRadius: 16,
-                            offset: const Offset(0, 4),
-                          )
-                        ]
-                      : null,
                 ),
                 child: Text(
                   items[i],
                   style: T.body.copyWith(
-                    fontSize: 12.5,
-                    fontWeight: sel ? FontWeight.w600 : FontWeight.w400,
+                    fontSize: 13.5,
+                    fontWeight: sel ? FontWeight.w600 : FontWeight.w500,
                     color: sel ? Colors.white : C.ink2,
                   ),
                 ),
@@ -695,22 +746,22 @@ class StatusPill extends StatelessWidget {
   const StatusPill({super.key, required this.label, required this.color, this.icon});
   final String label;
   final Color color;
-  final IconData? icon;
+  final AppIconData? icon;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        color: color.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: color.withValues(alpha: 0.28), width: 0.8),
+        border: Border.all(color: color.withValues(alpha: 0.30), width: 0.8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 11, color: color),
+            AppIcon(icon!, size: 12, color: color),
             const SizedBox(width: 4),
           ],
           Flexible(
@@ -718,7 +769,7 @@ class StatusPill extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: T.cap.copyWith(
-                    color: color, fontSize: 10.5, fontWeight: FontWeight.w500)),
+                    color: color, fontSize: 11.5, fontWeight: FontWeight.w500)),
           ),
         ],
       ),
@@ -751,13 +802,22 @@ class SectionTitle extends StatelessWidget {
             GestureDetector(
               onTap: onAction,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: Colors.white.withValues(alpha: 0.07),
                   borderRadius: BorderRadius.circular(100),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
                 ),
-                child: Text(action!, style: T.cap.copyWith(fontSize: 11, color: C.ink2)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(action!, style: T.cap.copyWith(fontSize: 12, color: C.ink2)),
+                    if (onAction != null) ...[
+                      const SizedBox(width: 2),
+                      const AppIcon(Hi.chevronForward, size: 13, color: C.ink2),
+                    ],
+                  ],
+                ),
               ),
             ),
         ],
@@ -782,19 +842,22 @@ class ScreenHeader extends StatelessWidget {
   final VoidCallback? onBack;
   final Widget? trailing;
   final VoidCallback? onTrailing;
-  final IconData? trailingIcon;
+  final AppIconData? trailingIcon;
 
   @override
   Widget build(BuildContext context) {
+    final pad = Layout.side(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
+      padding: EdgeInsets.fromLTRB(pad, 6, pad, 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           if (onBack != null) ...[
+            // Back arrow mirrors in RTL so it always points "back" (to the right).
             GlassIconButton(
-              icon: Icons.arrow_back_rounded,
-              size: 42,
+              icon: Hi.back,
+              size: 44,
+              mirror: true,
               onTap: onBack,
             ),
             const SizedBox(width: 12),
@@ -803,11 +866,11 @@ class ScreenHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(title, style: T.h1, textAlign: TextAlign.right),
+                Text(title, style: T.h1, textAlign: TextAlign.right, maxLines: 1, overflow: TextOverflow.ellipsis),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
                   Text(subtitle!,
-                      style: T.cap, textAlign: TextAlign.right, maxLines: 2),
+                      style: T.cap, textAlign: TextAlign.right, maxLines: 2, overflow: TextOverflow.ellipsis),
                 ],
               ],
             ),
@@ -815,7 +878,7 @@ class ScreenHeader extends StatelessWidget {
           if (trailing != null) ...[const SizedBox(width: 12), trailing!],
           if (trailingIcon != null) ...[
             const SizedBox(width: 12),
-            GlassIconButton(icon: trailingIcon!, size: 42, onTap: onTrailing),
+            GlassIconButton(icon: trailingIcon!, size: 44, onTap: onTrailing),
           ],
         ],
       ),
@@ -834,7 +897,7 @@ class EmptyState extends StatelessWidget {
     this.onAction,
   });
 
-  final IconData icon;
+  final AppIconData icon;
   final String title;
   final String? subtitle;
   final String? action;
@@ -848,17 +911,17 @@ class EmptyState extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: 56,
-            height: 56,
+            width: 58,
+            height: 58,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(colors: [
-                C.accent.withValues(alpha: 0.24),
-                C.violet.withValues(alpha: 0.10),
+                C.accent.withValues(alpha: 0.26),
+                C.violet.withValues(alpha: 0.12),
               ]),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
             ),
-            child: Icon(icon, color: C.accent, size: 26),
+            child: AppIcon(icon, color: C.accent, size: 27),
           ),
           const SizedBox(height: 14),
           Text(title, style: T.h3, textAlign: TextAlign.center),
@@ -909,12 +972,12 @@ Future<R?> showGlassSheet<R>({
                     width: 38,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.18),
+                      color: Colors.white.withValues(alpha: 0.22),
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
                   const SizedBox(height: 14),
-                  builder(ctx),
+                  Flexible(child: builder(ctx)),
                 ],
               ),
             ),
@@ -932,10 +995,10 @@ void toast(BuildContext context, String message, {bool error = false}) {
     SnackBar(
       content: Row(
         children: [
-          Icon(error ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
+          AppIcon(error ? Hi.alertCircle : Hi.checkCircle,
               size: 18, color: error ? C.rose : C.mint),
           const SizedBox(width: 8),
-          Expanded(child: Text(message, style: T.body.copyWith(fontSize: 12.5))),
+          Expanded(child: Text(message, style: T.body.copyWith(fontSize: 13.5))),
         ],
       ),
       duration: const Duration(seconds: 2),

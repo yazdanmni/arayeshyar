@@ -6,6 +6,7 @@ import '../data/models.dart';
 import '../data/store.dart';
 import '../jalali_utils.dart';
 import 'glass.dart';
+import 'icons.dart';
 import 'pickers.dart';
 import 'widgets.dart';
 
@@ -33,12 +34,12 @@ class FinancePage extends StatelessWidget {
                     title: 'مالی و موجودی',
                     subtitle: 'تراکنش‌ها، فروش و موجودی سالن',
                     onBack: () => Navigator.pop(context),
-                    trailingIcon: Icons.add_rounded,
+                    trailingIcon: Hi.add,
                     onTrailing: () => _addTxnSheet(context),
                   ),
                   Expanded(
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
+                      padding: Layout.page(context),
                       physics: const BouncingScrollPhysics(),
                       children: [
                         Container(
@@ -49,13 +50,7 @@ class FinancePage extends StatelessWidget {
                               end: Alignment.bottomLeft,
                               colors: [Color(0xFF3B369E), Color(0xFF2A2470)],
                             ),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-                            boxShadow: [
-                              BoxShadow(
-                                  color: const Color(0xFF4A44C4).withValues(alpha: 0.32),
-                                  blurRadius: 28,
-                                  offset: const Offset(0, 12)),
-                            ],
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
                           ),
                           padding: const EdgeInsets.all(16),
                           child: Column(
@@ -72,12 +67,12 @@ class FinancePage extends StatelessWidget {
                                     ),
                                     child: Text(jMonthTitle(DateTime.now()),
                                         style: T.cap.copyWith(
-                                            fontSize: 9.5, color: Colors.white70)),
+                                            fontSize: 10.5, color: Colors.white70)),
                                   ),
                                   const Spacer(),
                                   Text('سود خالص ماه',
                                       style: T.cap.copyWith(
-                                          fontSize: 11, color: Colors.white70)),
+                                          fontSize: 11.5, color: Colors.white70)),
                                 ],
                               ),
                               const SizedBox(height: 12),
@@ -89,7 +84,7 @@ class FinancePage extends StatelessWidget {
                                     padding: const EdgeInsets.only(bottom: 4),
                                     child: Text('تومان',
                                         style: T.cap.copyWith(
-                                            fontSize: 10, color: Colors.white70)),
+                                            fontSize: 11, color: Colors.white70)),
                                   ),
                                   const SizedBox(width: 5),
                                   Text(money(store.monthProfit),
@@ -102,11 +97,11 @@ class FinancePage extends StatelessWidget {
                                 children: [
                                   Text('درآمد ${money(store.monthIncome)}',
                                       style: T.cap.copyWith(
-                                          fontSize: 10, color: C.mint)),
+                                          fontSize: 11, color: C.mint)),
                                   const SizedBox(width: 12),
                                   Text('هزینه ${money(store.monthExpense)}',
                                       style: T.cap.copyWith(
-                                          fontSize: 10, color: C.rose)),
+                                          fontSize: 11, color: C.rose)),
                                 ],
                               ),
                             ],
@@ -120,7 +115,7 @@ class FinancePage extends StatelessWidget {
                                 label: 'فروش محصولات',
                                 value: money(productSales),
                                 color: C.mint,
-                                icon: Icons.shopping_bag_outlined,
+                                icon: Hi.shoppingBag,
                               ),
                             ),
                             const SizedBox(width: 9),
@@ -130,7 +125,7 @@ class FinancePage extends StatelessWidget {
                                 value: fa(store.monthDoneCount.toString()),
                                 unit: 'نوبت در این ماه',
                                 color: C.accent,
-                                icon: Icons.check_circle_outline_rounded,
+                                icon: Hi.checkCircle,
                               ),
                             ),
                           ],
@@ -143,7 +138,7 @@ class FinancePage extends StatelessWidget {
                         ),
                         if (store.stock.isEmpty)
                           EmptyState(
-                            icon: Icons.inventory_2_outlined,
+                            icon: Hi.package,
                             title: 'انبار خالی است',
                             subtitle: 'کالاهای مصرفی را ثبت کنید تا هنگام کم شدن هشدار بگیرید.',
                             action: 'افزودن کالا',
@@ -167,23 +162,23 @@ class FinancePage extends StatelessWidget {
                                     child: Row(
                                       children: [
                                         const IconBadge(
-                                            icon: Icons.warning_amber_rounded, color: C.amber),
+                                            icon: Hi.alert, color: C.amber),
                                         const SizedBox(width: 10),
                                         Expanded(
                                           child: Column(
                                             crossAxisAlignment: CrossAxisAlignment.end,
                                             children: [
                                               Text(s.name,
-                                                  style: T.h3.copyWith(fontSize: 13)),
+                                                  style: T.h3.copyWith(fontSize: 13.5)),
                                               Text(
                                                   'حد هشدار ${fa(s.minQty.toString())} ${s.unit}',
-                                                  style: T.cap.copyWith(fontSize: 10)),
+                                                  style: T.cap.copyWith(fontSize: 11)),
                                             ],
                                           ),
                                         ),
                                         Text('${fa(s.qty.toString())} ${s.unit}',
                                             style: T.body.copyWith(
-                                                fontSize: 12.5,
+                                                fontSize: 13,
                                                 fontWeight: FontWeight.w700,
                                                 color: C.amber)),
                                       ],
@@ -204,18 +199,18 @@ class FinancePage extends StatelessWidget {
                                   child: Row(
                                     children: [
                                       const IconBadge(
-                                          icon: Icons.inventory_2_outlined, color: C.blue),
+                                          icon: Hi.package, color: C.blue),
                                       const SizedBox(width: 10),
                                       Expanded(
                                         child: Text(s.name,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             textAlign: TextAlign.right,
-                                            style: T.h3.copyWith(fontSize: 13)),
+                                            style: T.h3.copyWith(fontSize: 13.5)),
                                       ),
                                       Text('${fa(s.qty.toString())} ${s.unit}',
                                           style: T.body.copyWith(
-                                              fontSize: 12.5, fontWeight: FontWeight.w600)),
+                                              fontSize: 13, fontWeight: FontWeight.w600)),
                                     ],
                                   ),
                                 ),
@@ -229,7 +224,7 @@ class FinancePage extends StatelessWidget {
                         ),
                         if (txns.isEmpty)
                           EmptyState(
-                            icon: Icons.receipt_long_rounded,
+                            icon: Hi.receipt,
                             title: 'تراکنشی ثبت نشده',
                             subtitle: 'خرید مواد یا فروش محصول را ثبت کنید تا سود دقیق محاسبه شود.',
                             action: 'ثبت تراکنش',
@@ -258,8 +253,8 @@ class FinancePage extends StatelessWidget {
                                     children: [
                                       IconBadge(
                                         icon: t.income
-                                            ? Icons.south_west_rounded
-                                            : Icons.north_east_rounded,
+                                            ? Hi.arrowDownLeft
+                                            : Hi.arrowUpRight,
                                         color: t.income ? C.mint : C.rose,
                                       ),
                                       const SizedBox(width: 10),
@@ -270,17 +265,17 @@ class FinancePage extends StatelessWidget {
                                             Text(t.title,
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
-                                                style: T.h3.copyWith(fontSize: 13)),
+                                                style: T.h3.copyWith(fontSize: 13.5)),
                                             Text(
                                                 '${jDate(parseDayKey(t.day))}${t.category.isEmpty ? '' : ' • ${t.category}'}',
-                                                style: T.cap.copyWith(fontSize: 10)),
+                                                style: T.cap.copyWith(fontSize: 11)),
                                           ],
                                         ),
                                       ),
                                       Text(
                                         '${t.income ? '+' : '-'}${money(t.amount)}',
                                         style: T.body.copyWith(
-                                            fontSize: 12.5,
+                                            fontSize: 13,
                                             fontWeight: FontWeight.w700,
                                             color: t.income ? C.mint : C.rose),
                                       ),
@@ -334,7 +329,7 @@ class FinancePage extends StatelessWidget {
             GlassSelect(
               label: 'تاریخ',
               value: jDateFull(date),
-              icon: Icons.calendar_today_rounded,
+              icon: Hi.calendarToday,
               onTap: () async {
                 final d = await pickJalaliDate(ctx, initial: date);
                 if (d != null) setState(() => date = d);
@@ -343,7 +338,7 @@ class FinancePage extends StatelessWidget {
             const SizedBox(height: 16),
             GlassButton(
               label: 'ذخیره تراکنش',
-              icon: Icons.check_rounded,
+              icon: Hi.tick,
               onPressed: () {
                 if (title.text.trim().isEmpty || (int.tryParse(amount.text) ?? 0) <= 0) {
                   toast(ctx, 'عنوان و مبلغ را کامل کنید', error: true);
@@ -411,7 +406,7 @@ class FinancePage extends StatelessWidget {
           const SizedBox(height: 16),
           GlassButton(
             label: 'ذخیره کالا',
-            icon: Icons.check_rounded,
+            icon: Hi.tick,
             onPressed: () {
               if (name.text.trim().isEmpty) {
                 toast(ctx, 'نام کالا را وارد کنید', error: true);

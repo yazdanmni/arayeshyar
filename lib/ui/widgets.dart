@@ -6,6 +6,7 @@ import '../app_theme.dart';
 import '../data/models.dart';
 import '../jalali_utils.dart';
 import 'glass.dart';
+import 'icons.dart';
 
 class Avatar extends StatelessWidget {
   const Avatar({super.key, required this.name, this.photo = '', this.size = 46});
@@ -34,10 +35,7 @@ class Avatar extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [Color(0xFF3C3A8F), Color(0xFF6A3D8F)],
         ),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.22), width: 1.2),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4)),
-        ],
+        border: Border.all(color: Colors.white.withValues(alpha: 0.26), width: 1.2),
         image: file != null && file.existsSync()
             ? DecorationImage(image: FileImage(file), fit: BoxFit.cover)
             : null,
@@ -90,7 +88,6 @@ class ApptCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: color,
               borderRadius: BorderRadius.circular(10),
-              boxShadow: [BoxShadow(color: color.withValues(alpha: 0.55), blurRadius: 12)],
             ),
           ),
           const SizedBox(width: 11),
@@ -100,7 +97,7 @@ class ApptCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(clock(appt.start),
-                    style: T.body.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    style: T.body.copyWith(fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 3),
                 StatusPill(label: appt.status.label, color: color),
               ],
@@ -120,12 +117,12 @@ class ApptCard extends StatelessWidget {
                   '${appt.serviceName} • ${durLabel(appt.duration)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: T.cap.copyWith(fontSize: 10.5),
+                  style: T.cap.copyWith(fontSize: 11.5),
                 ),
                 if (showDate) ...[
                   const SizedBox(height: 2),
                   Text(jDateFull(appt.dateTime),
-                      style: T.cap.copyWith(fontSize: 10, color: C.ink3)),
+                      style: T.cap.copyWith(fontSize: 11, color: C.ink3)),
                 ],
               ],
             ),
@@ -133,7 +130,7 @@ class ApptCard extends StatelessWidget {
           if (onTap != null)
             const Padding(
               padding: EdgeInsets.only(right: 4),
-              child: Icon(Icons.chevron_left_rounded, size: 18, color: C.ink3),
+              child: AppIcon(Hi.chevronForward, size: 18, color: C.ink3),
             ),
         ],
       ),
@@ -156,7 +153,7 @@ class StatCard extends StatelessWidget {
   final String value;
   final String unit;
   final Color color;
-  final IconData? icon;
+  final AppIconData? icon;
   final String? hint;
 
   @override
@@ -173,14 +170,17 @@ class StatCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 11, color: C.ink3),
+                AppIcon(icon!, size: 12, color: C.ink3),
                 const SizedBox(width: 4),
               ],
               Flexible(
-                child: Text(label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: T.cap.copyWith(fontSize: 10.5)),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: T.cap.copyWith(fontSize: 11.5)),
+                ),
               ),
             ],
           ),
@@ -192,7 +192,7 @@ class StatCard extends StatelessWidget {
                     fontSize: 16.5, fontWeight: FontWeight.w700, color: color)),
           ),
           const SizedBox(height: 2),
-          Text(hint ?? unit, style: T.cap.copyWith(fontSize: 9.5, color: C.ink3)),
+          Text(hint ?? unit, style: T.cap.copyWith(fontSize: 10.5, color: C.ink3)),
         ],
       ),
     );
@@ -210,7 +210,7 @@ class ToolTile extends StatelessWidget {
     this.trailingText,
   });
 
-  final IconData icon;
+  final AppIconData icon;
   final String title;
   final String? subtitle;
   final Color color;
@@ -236,7 +236,7 @@ class ToolTile extends StatelessWidget {
               color: color.withValues(alpha: 0.14),
               border: Border.all(color: color.withValues(alpha: 0.28)),
             ),
-            child: Icon(icon, size: 19, color: color),
+            child: AppIcon(icon, size: 20, color: color),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -249,7 +249,7 @@ class ToolTile extends StatelessWidget {
                   Text(subtitle!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: T.cap.copyWith(fontSize: 10.5)),
+                      style: T.cap.copyWith(fontSize: 11.5)),
                 ],
               ],
             ),
@@ -257,10 +257,10 @@ class ToolTile extends StatelessWidget {
           if (trailingText != null) ...[
             const SizedBox(width: 8),
             Text(trailingText!,
-                style: T.cap.copyWith(fontSize: 10.5, color: color)),
+                style: T.cap.copyWith(fontSize: 11.5, color: color)),
           ],
           const SizedBox(width: 4),
-          const Icon(Icons.chevron_left_rounded, size: 18, color: C.ink3),
+          const AppIcon(Hi.chevronForward, size: 18, color: C.ink3),
         ],
       ),
     );
@@ -280,11 +280,11 @@ class InfoRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          Text(label, style: T.cap.copyWith(fontSize: 11.5)),
+          Text(label, style: T.cap.copyWith(fontSize: 12)),
           const Spacer(),
           Text(value,
               style: T.body.copyWith(
-                  fontSize: 12, fontWeight: FontWeight.w600, color: color ?? C.ink)),
+                  fontSize: 12.5, fontWeight: FontWeight.w600, color: color ?? C.ink)),
         ],
       ),
     );
@@ -301,7 +301,7 @@ class IconBadge extends StatelessWidget {
     this.radius = 13,
   });
 
-  final IconData icon;
+  final AppIconData icon;
   final Color color;
   final double size;
   final double radius;
@@ -316,7 +316,7 @@ class IconBadge extends StatelessWidget {
         color: color.withValues(alpha: 0.14),
         border: Border.all(color: color.withValues(alpha: 0.26)),
       ),
-      child: Icon(icon, size: size * 0.46, color: color),
+      child: AppIcon(icon, size: size * 0.46, color: color),
     );
   }
 }

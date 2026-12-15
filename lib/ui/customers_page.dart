@@ -7,6 +7,7 @@ import '../jalali_utils.dart';
 import 'customer_form_page.dart';
 import 'customer_profile_page.dart';
 import 'glass.dart';
+import 'icons.dart';
 import 'nav.dart';
 import 'widgets.dart';
 
@@ -60,12 +61,12 @@ class _CustomersPageState extends State<CustomersPage> {
             ScreenHeader(
               title: 'مشتریان',
               subtitle: 'دفتر مشتریان سالن',
-              trailingIcon: Icons.person_add_alt_1_rounded,
+              trailingIcon: Hi.userAdd,
               onTrailing: () => Navigator.of(context).push(glassRoute(const CustomerFormPage())),
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 150),
+                padding: Layout.page(context, bottom: 150),
                 physics: const BouncingScrollPhysics(),
                 children: [
                   Row(
@@ -86,12 +87,12 @@ class _CustomersPageState extends State<CustomersPage> {
                     hint: 'جستجو با نام یا شماره تماس',
                     controller: _search,
                     onChanged: (_) => setState(() {}),
-                    prefix: const Icon(Icons.search_rounded, size: 18, color: C.ink3),
+                    prefix: const AppIcon(Hi.search, size: 18, color: C.ink3),
                     suffix: _search.text.isEmpty
                         ? null
                         : GestureDetector(
                             onTap: () => setState(_search.clear),
-                            child: const Icon(Icons.close_rounded, size: 16, color: C.ink3),
+                            child: const AppIcon(Hi.close, size: 16, color: C.ink3),
                           ),
                   ),
                   const SizedBox(height: 12),
@@ -114,7 +115,7 @@ class _CustomersPageState extends State<CustomersPage> {
                   const SizedBox(height: 14),
                   if (list.isEmpty)
                     EmptyState(
-                      icon: Icons.people_outline_rounded,
+                      icon: Hi.users,
                       title: store.customers.isEmpty ? 'هنوز مشتری ثبت نشده' : 'موردی پیدا نشد',
                       subtitle: store.customers.isEmpty
                           ? 'اولین مشتری را ثبت کنید تا سوابق، بدهی و نوبت‌ها برایش ثبت شود.'
@@ -182,7 +183,7 @@ class _CustomerCard extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   customer.phone.isEmpty ? 'بدون شماره تماس' : fa(customer.phone),
-                  style: T.cap.copyWith(fontSize: 10.5),
+                  style: T.cap.copyWith(fontSize: 11.5),
                   textAlign: TextAlign.right,
                 ),
               ],
@@ -195,11 +196,11 @@ class _CustomerCard extends StatelessWidget {
               StatusPill(label: customer.tag, color: tagColor),
               const SizedBox(height: 4),
               Text('${fa(visits.toString())} مراجعه',
-                  style: T.cap.copyWith(fontSize: 9.5), textAlign: TextAlign.left),
+                  style: T.cap.copyWith(fontSize: 10.5), textAlign: TextAlign.left),
             ],
           ),
           const SizedBox(width: 4),
-          const Icon(Icons.chevron_left_rounded, size: 17, color: C.ink3),
+          const AppIcon(Hi.chevronForward, size: 17, color: C.ink3),
         ],
       ),
     );

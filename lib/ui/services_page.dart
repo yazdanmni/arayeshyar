@@ -6,17 +6,18 @@ import '../data/models.dart';
 import '../data/store.dart';
 import '../jalali_utils.dart';
 import 'glass.dart';
+import 'icons.dart';
 import 'nav.dart';
 import 'pickers.dart';
 import 'widgets.dart';
 
-IconData serviceIcon(String category) => switch (category) {
-      'رنگ' => Icons.palette_outlined,
-      'کوتاهی' => Icons.content_cut_rounded,
-      'ناخن' => Icons.back_hand_outlined,
-      'مراقبت' => Icons.spa_outlined,
-      'میکاپ' => Icons.auto_awesome_outlined,
-      _ => Icons.water_drop_outlined,
+AppIconData serviceIcon(String category) => switch (category) {
+      'رنگ' => Hi.palette,
+      'کوتاهی' => Hi.scissors,
+      'ناخن' => Hi.hand,
+      'مراقبت' => Hi.flower,
+      'میکاپ' => Hi.sparkles,
+      _ => Hi.droplet,
     };
 
 Color serviceColor(String category) => switch (category) {
@@ -56,13 +57,13 @@ class _ServicesPageState extends State<ServicesPage> {
                     title: 'خدمات و تعرفه‌ها',
                     subtitle: 'مدیریت منو و قیمت خدمات',
                     onBack: () => Navigator.pop(context),
-                    trailingIcon: Icons.add_rounded,
+                    trailingIcon: Hi.add,
                     onTrailing: () =>
                         Navigator.of(context).push(glassRoute(const ServiceFormPage())),
                   ),
                   Expanded(
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
+                      padding: Layout.page(context),
                       physics: const BouncingScrollPhysics(),
                       children: [
                         Row(
@@ -98,7 +99,7 @@ class _ServicesPageState extends State<ServicesPage> {
                         const SizedBox(height: 14),
                         if (list.isEmpty)
                           EmptyState(
-                            icon: Icons.design_services_rounded,
+                            icon: Hi.services,
                             title: store.services.isEmpty
                                 ? 'هنوز خدمتی تعریف نشده'
                                 : 'در این دسته خدمتی نیست',
@@ -173,7 +174,7 @@ class _ServiceTile extends StatelessWidget {
                   '${durLabel(service.duration)}${service.note.isEmpty ? '' : ' • ${service.note}'}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: T.cap.copyWith(fontSize: 10.5),
+                  style: T.cap.copyWith(fontSize: 11.5),
                 ),
               ],
             ),
@@ -183,8 +184,8 @@ class _ServiceTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(money(service.price),
-                  style: T.body.copyWith(fontSize: 13, fontWeight: FontWeight.w700)),
-              Text('تومان', style: T.cap.copyWith(fontSize: 9)),
+                  style: T.body.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700)),
+              Text('تومان', style: T.cap.copyWith(fontSize: 10)),
             ],
           ),
         ],
@@ -272,7 +273,7 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
+                  padding: Layout.page(context, top: 4),
                   physics: const BouncingScrollPhysics(),
                   children: [
                     if (_isEdit) ...[
@@ -288,12 +289,12 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
                         padding: const EdgeInsets.all(13),
                         child: Row(
                           children: [
-                            const Icon(Icons.info_outline_rounded, size: 16, color: C.accent),
+                            const AppIcon(Hi.info, size: 16, color: C.accent),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 'فاکتورهای قبلی تغییر نمی‌کنند؛ تعرفه جدید فقط برای نوبت‌های بعدی اعمال می‌شود.',
-                                style: T.cap.copyWith(fontSize: 10.5, height: 1.8),
+                                style: T.cap.copyWith(fontSize: 11.5, height: 1.8),
                               ),
                             ),
                           ],
@@ -354,12 +355,12 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 10),
-                      Text(_error!, style: T.cap.copyWith(color: C.rose, fontSize: 11.5)),
+                      Text(_error!, style: T.cap.copyWith(color: C.rose, fontSize: 12)),
                     ],
                     const SizedBox(height: 18),
                     GlassButton(
                       label: _isEdit ? 'ذخیره تغییرات' : 'ذخیره خدمت',
-                      icon: Icons.check_rounded,
+                      icon: Hi.tick,
                       onPressed: _save,
                     ),
                     if (_isEdit) ...[

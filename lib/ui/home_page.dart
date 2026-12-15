@@ -9,6 +9,7 @@ import '../jalali_utils.dart';
 import 'appointment_form_page.dart';
 import 'finance_page.dart';
 import 'glass.dart';
+import 'icons.dart';
 import 'nav.dart';
 import 'reminders_page.dart';
 import 'settings_page.dart';
@@ -31,13 +32,13 @@ class HomePage extends StatelessWidget {
         final salon = store.salon;
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 140),
+          padding: Layout.page(context, top: 10, bottom: 140),
           physics: const BouncingScrollPhysics(),
           children: [
             Row(
               children: [
                 GlassIconButton(
-                  icon: Icons.notifications_none_rounded,
+                  icon: Hi.bell,
                   size: 42,
                   onTap: () => Navigator.of(context).push(glassRoute(const RemindersPage())),
                 ),
@@ -52,7 +53,7 @@ class HomePage extends StatelessWidget {
                   children: [
                     Text('آریاشیار', style: T.h1.copyWith(fontSize: 21)),
                     const SizedBox(height: 2),
-                    Text(jDateFull(now), style: T.cap.copyWith(fontSize: 10.5)),
+                    Text(jDateFull(now), style: T.cap.copyWith(fontSize: 11.5)),
                   ],
                 ),
               ],
@@ -64,7 +65,7 @@ class HomePage extends StatelessWidget {
                   label: 'امروز',
                   dense: true,
                   selected: true,
-                  icon: Icons.wb_sunny_outlined,
+                  icon: Hi.sun,
                   onTap: () => onGoTab?.call(1),
                 ),
                 const Spacer(),
@@ -85,7 +86,7 @@ class HomePage extends StatelessWidget {
                   child: StatCard(
                     label: 'درآمد امروز',
                     value: money(store.todayIncome),
-                    icon: Icons.today_rounded,
+                    icon: Hi.calendarToday,
                     hint: '${fa(todayAppts.where((a) => a.status == ApptStatus.done).length.toString())} نوبت انجام‌شده',
                   ),
                 ),
@@ -94,7 +95,7 @@ class HomePage extends StatelessWidget {
                   child: StatCard(
                     label: 'هزینه‌های ماه',
                     value: money(store.monthExpense),
-                    icon: Icons.receipt_long_rounded,
+                    icon: Hi.receipt,
                     color: C.rose,
                   ),
                 ),
@@ -103,7 +104,7 @@ class HomePage extends StatelessWidget {
                   child: StatCard(
                     label: 'سود خالص',
                     value: money(store.monthProfit),
-                    icon: Icons.trending_up_rounded,
+                    icon: Hi.trendingUp,
                     color: C.mint,
                   ),
                 ),
@@ -127,7 +128,7 @@ class HomePage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text('درآمد و هزینه', style: T.h3.copyWith(fontSize: 14)),
-                          Text(jMonthTitle(now), style: T.cap.copyWith(fontSize: 10)),
+                          Text(jMonthTitle(now), style: T.cap.copyWith(fontSize: 11)),
                         ],
                       ),
                     ],
@@ -162,19 +163,19 @@ class HomePage extends StatelessWidget {
                 onTap: () => Navigator.of(context).push(glassRoute(const FinancePage())),
                 child: Row(
                   children: [
-                    const IconBadge(icon: Icons.inventory_2_outlined, color: C.amber),
+                    const IconBadge(icon: Hi.package, color: C.amber),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text('هشدار موجودی', style: T.h3.copyWith(fontSize: 13)),
+                          Text('هشدار موجودی', style: T.h3.copyWith(fontSize: 13.5)),
                           Text('${fa(store.lowStockCount.toString())} قلم کالا به حد هشدار رسیده',
-                              style: T.cap.copyWith(fontSize: 10.5)),
+                              style: T.cap.copyWith(fontSize: 11.5)),
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_left_rounded, size: 18, color: C.ink3),
+                    const AppIcon(Hi.chevronForward, size: 18, color: C.ink3),
                   ],
                 ),
               ),
@@ -187,7 +188,7 @@ class HomePage extends StatelessWidget {
             ),
             if (upcoming.isEmpty)
               EmptyState(
-                icon: Icons.event_available_rounded,
+                icon: Hi.calendarCheck,
                 title: 'نوبتی ثبت نشده',
                 subtitle: 'اولین نوبت امروز را ثبت کنید تا یادآوری هم تنظیم شود.',
                 action: 'ثبت نوبت جدید',
@@ -213,15 +214,15 @@ class HomePage extends StatelessWidget {
                 padding: const EdgeInsets.all(14),
                 child: Row(
                   children: [
-                    const IconBadge(icon: Icons.calendar_today_rounded, color: C.blue),
+                    const IconBadge(icon: Hi.calendarToday, color: C.blue),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text('امروز نوبتی ندارید', style: T.h3.copyWith(fontSize: 13)),
+                          Text('امروز نوبتی ندارید', style: T.h3.copyWith(fontSize: 13.5)),
                           Text('می‌توانید از دکمه + نوبت جدید ثبت کنید',
-                              style: T.cap.copyWith(fontSize: 10.5)),
+                              style: T.cap.copyWith(fontSize: 11.5)),
                         ],
                       ),
                     ),
@@ -243,11 +244,10 @@ class HomePage extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: color,
-            boxShadow: [BoxShadow(color: color.withValues(alpha: 0.7), blurRadius: 8)],
           ),
         ),
         const SizedBox(width: 4),
-        Text(label, style: T.cap.copyWith(fontSize: 10)),
+        Text(label, style: T.cap.copyWith(fontSize: 11)),
       ],
     );
   }
@@ -255,8 +255,8 @@ class HomePage extends StatelessWidget {
   Widget _miniStat(String label, String value) {
     return Column(
       children: [
-        Text(value, style: T.body.copyWith(fontSize: 13, fontWeight: FontWeight.w700)),
-        Text(label, style: T.cap.copyWith(fontSize: 9.5)),
+        Text(value, style: T.body.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700)),
+        Text(label, style: T.cap.copyWith(fontSize: 10.5)),
       ],
     );
   }
@@ -280,10 +280,7 @@ class _HeroCard extends StatelessWidget {
           end: Alignment.bottomLeft,
           colors: [Color(0xFF4A44C4), Color(0xFF3A2F9B), Color(0xFF2A2470)],
         ),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.20), width: 1),
-        boxShadow: [
-          BoxShadow(color: const Color(0xFF4A44C4).withValues(alpha: 0.42), blurRadius: 34, offset: const Offset(0, 14)),
-        ],
+        border: Border.all(color: Colors.white.withValues(alpha: 0.22), width: 1),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(26),
@@ -306,15 +303,15 @@ class _HeroCard extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.auto_awesome_rounded, size: 10, color: Colors.white70),
+                            const AppIcon(Hi.sparkles, size: 10, color: Colors.white70),
                             const SizedBox(width: 4),
-                            Text(month, style: T.cap.copyWith(fontSize: 9.5, color: Colors.white70)),
+                            Text(month, style: T.cap.copyWith(fontSize: 10.5, color: Colors.white70)),
                           ],
                         ),
                       ),
                       const Spacer(),
                       Text('درآمد ماه جاری',
-                          style: T.cap.copyWith(color: Colors.white.withValues(alpha: 0.85), fontSize: 11.5)),
+                          style: T.cap.copyWith(color: Colors.white.withValues(alpha: 0.85), fontSize: 12)),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -325,7 +322,7 @@ class _HeroCard extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 5),
                         child: Text('تومان',
-                            style: T.cap.copyWith(color: Colors.white70, fontSize: 11)),
+                            style: T.cap.copyWith(color: Colors.white70, fontSize: 11.5)),
                       ),
                       const SizedBox(width: 6),
                       FittedBox(
@@ -350,12 +347,12 @@ class _HeroCard extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            Icon(positive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+                            AppIcon(positive ? Hi.arrowUp : Hi.arrowDown,
                                 size: 10, color: positive ? C.mint : C.rose),
                             const SizedBox(width: 2),
                             Text('${fa(growth.abs().toStringAsFixed(0))}٪',
                                 style: T.cap.copyWith(
-                                    fontSize: 9.5,
+                                    fontSize: 10.5,
                                     color: positive ? C.mint : C.rose,
                                     fontWeight: FontWeight.w600)),
                           ],
@@ -363,7 +360,7 @@ class _HeroCard extends StatelessWidget {
                       ),
                       const Spacer(),
                       Text('نسبت به ماه گذشته',
-                          style: T.cap.copyWith(fontSize: 10, color: Colors.white.withValues(alpha: 0.7))),
+                          style: T.cap.copyWith(fontSize: 11, color: Colors.white.withValues(alpha: 0.7))),
                     ],
                   ),
                 ],
@@ -414,7 +411,7 @@ class _Chart extends StatelessWidget {
       return Center(
         child: Text(
           'برای دیدن نمودار، نوبت انجام‌شده یا تراکنش ثبت کنید',
-          style: T.cap.copyWith(fontSize: 10.5, color: C.ink3),
+          style: T.cap.copyWith(fontSize: 11.5, color: C.ink3),
           textAlign: TextAlign.center,
         ),
       );

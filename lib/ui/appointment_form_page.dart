@@ -7,6 +7,7 @@ import '../data/store.dart';
 import '../jalali_utils.dart';
 import 'customer_form_page.dart';
 import 'glass.dart';
+import 'icons.dart';
 import 'nav.dart';
 import 'pickers.dart';
 
@@ -109,11 +110,11 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
                             children: [
                               Text(c.name, style: T.h3.copyWith(fontSize: 13.5)),
                               Text(c.phone.isEmpty ? 'بدون شماره' : fa(c.phone),
-                                  style: T.cap.copyWith(fontSize: 10.5)),
+                                  style: T.cap.copyWith(fontSize: 11.5)),
                             ],
                           ),
                           const Spacer(),
-                          Icon(Icons.person_outline_rounded, size: 18, color: C.ink3),
+                          AppIcon(Hi.user, size: 18, color: C.ink3),
                         ],
                       ),
                     ),
@@ -273,7 +274,7 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
+                  padding: Layout.page(context, top: 4, bottom: 40),
                   physics: const BouncingScrollPhysics(),
                   children: [
                     SectionTitle(title: 'مشتری و خدمت'),
@@ -282,14 +283,14 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
                       value: _customer == null
                           ? null
                           : '${_customer!.name}${_customer!.phone.isEmpty ? '' : ' • ${fa(_customer!.phone)}'}',
-                      icon: Icons.person_outline_rounded,
+                      icon: Hi.user,
                       onTap: _pickCustomer,
                     ),
                     const SizedBox(height: 10),
                     GlassSelect(
                       label: 'نوع خدمت',
                       value: _service?.name,
-                      icon: Icons.content_cut_rounded,
+                      icon: Hi.scissors,
                       onTap: _pickService,
                     ),
                     const SizedBox(height: 18),
@@ -299,8 +300,8 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
                         Expanded(
                           child: GlassSelect(
                             label: 'تاریخ شمسی',
-                            value: jDateFull(_date),
-                            icon: Icons.calendar_today_rounded,
+                            value: '${jDate(_date)} ${fa(toJ(_date).year.toString())}',
+                            icon: Hi.calendarToday,
                             onTap: () async {
                               final d = await pickJalaliDate(context, initial: _date);
                               if (d != null) setState(() => _date = d);
@@ -312,7 +313,7 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
                           child: GlassSelect(
                             label: 'ساعت شروع',
                             value: clock(_start),
-                            icon: Icons.schedule_rounded,
+                            icon: Hi.clock,
                             onTap: () async {
                               final t = await pickTimeSheet(context, initial: _start);
                               if (t != null) setState(() => _start = t);
@@ -392,10 +393,10 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                Text('یادآوری اعلان', style: T.h3.copyWith(fontSize: 13)),
+                                Text('یادآوری اعلان', style: T.h3.copyWith(fontSize: 13.5)),
                                 Text(
                                   'اعلان گوشی ${fa(store.defaultReminder.toString())} دقیقه پیش از نوبت',
-                                  style: T.cap.copyWith(fontSize: 10.5),
+                                  style: T.cap.copyWith(fontSize: 11.5),
                                 ),
                               ],
                             ),
@@ -405,12 +406,12 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 10),
-                      Text(_error!, style: T.cap.copyWith(color: C.rose, fontSize: 11.5)),
+                      Text(_error!, style: T.cap.copyWith(color: C.rose, fontSize: 12)),
                     ],
                     const SizedBox(height: 18),
                     GlassButton(
                       label: _isEdit ? 'ذخیره تغییرات' : 'بررسی و ثبت نوبت',
-                      icon: Icons.check_rounded,
+                      icon: Hi.tick,
                       onPressed: _save,
                     ),
                     if (_isEdit) ...[
@@ -478,7 +479,7 @@ class _ConflictPageState extends State<ConflictPage> {
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
+                  padding: Layout.page(context, top: 4),
                   children: [
                     GlassPanel(
                       radius: 22,
@@ -504,7 +505,7 @@ class _ConflictPageState extends State<ConflictPage> {
                                 ),
                                 child: Text('تداخل زمانی',
                                     style: T.cap.copyWith(
-                                        fontSize: 9.5, color: C.rose, fontWeight: FontWeight.w600)),
+                                        fontSize: 10.5, color: C.rose, fontWeight: FontWeight.w600)),
                               ),
                               const Spacer(),
                               Text('نوبت ثبت نشد', style: T.h3),
@@ -514,7 +515,7 @@ class _ConflictPageState extends State<ConflictPage> {
                           Text(
                             'بازه ${clock(widget.start)} تا ${clock(widget.start + widget.duration)} با نوبت ${c.customerName} '
                             '(${clock(c.start)} تا ${clock(c.end)}) تداخل دارد.',
-                            style: T.body2.copyWith(fontSize: 12, height: 1.9),
+                            style: T.body2.copyWith(fontSize: 12.5, height: 1.9),
                             textAlign: TextAlign.right,
                           ),
                         ],
@@ -524,7 +525,7 @@ class _ConflictPageState extends State<ConflictPage> {
                     SectionTitle(title: 'زمان‌های آزاد پیشنهادی'),
                     if (slots.isEmpty)
                       EmptyState(
-                        icon: Icons.event_busy_rounded,
+                        icon: Hi.calendarRemove,
                         title: 'زمان آزادی در این بازه نیست',
                         subtitle: 'تاریخ دیگری را انتخاب کنید یا مدت خدمت را کاهش دهید.',
                       )
@@ -551,7 +552,7 @@ class _ConflictPageState extends State<ConflictPage> {
                                   ),
                                   child: Text(sel ? 'انتخاب شده' : 'آزاد',
                                       style: T.cap.copyWith(
-                                          fontSize: 9.5,
+                                          fontSize: 10.5,
                                           color: sel ? C.accent : C.ink2)),
                                 ),
                                 const SizedBox(width: 10),
@@ -560,13 +561,13 @@ class _ConflictPageState extends State<ConflictPage> {
                                   children: [
                                     Text('${clock(s)} تا ${clock(s + widget.duration)}',
                                         style: T.body.copyWith(
-                                            fontSize: 13, fontWeight: FontWeight.w600)),
+                                            fontSize: 13.5, fontWeight: FontWeight.w600)),
                                     Text(jDateFull(widget.date),
-                                        style: T.cap.copyWith(fontSize: 10)),
+                                        style: T.cap.copyWith(fontSize: 11)),
                                   ],
                                 ),
                                 const Spacer(),
-                                Icon(Icons.schedule_rounded,
+                                AppIcon(Hi.clock,
                                     size: 17, color: sel ? C.accent : C.ink3),
                               ],
                             ),
@@ -578,7 +579,7 @@ class _ConflictPageState extends State<ConflictPage> {
                       label: _picked == null
                           ? 'یک زمان آزاد انتخاب کنید'
                           : 'ثبت برای ساعت ${clock(_picked!)}',
-                      icon: Icons.check_rounded,
+                      icon: Hi.tick,
                       onPressed: _picked == null ? null : () => Navigator.pop(context, _picked),
                     ),
                     const SizedBox(height: 10),

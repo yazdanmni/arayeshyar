@@ -12,6 +12,7 @@ import 'package:arayeshyar/ui/customer_profile_page.dart';
 import 'package:arayeshyar/ui/customers_page.dart';
 import 'package:arayeshyar/ui/finance_page.dart';
 import 'package:arayeshyar/ui/gallery_page.dart';
+import 'package:arayeshyar/ui/icons.dart';
 import 'package:arayeshyar/ui/login_page.dart';
 import 'package:arayeshyar/ui/manage_page.dart';
 import 'package:arayeshyar/ui/onboarding_page.dart';
@@ -38,6 +39,9 @@ class _FakePaths extends PathProviderPlatform {
   @override
   Future<String?> getApplicationSupportPath() async => base;
 }
+
+Finder appIcon(AppIconData data) =>
+    find.byWidgetPredicate((w) => w is AppIcon && w.icon == data);
 
 Widget wrap(Widget child) => MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -129,6 +133,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     if (after != null) await after();
     await tester.pump(const Duration(milliseconds: 350));
+    // let asset images (logo) finish decoding before the snapshot
+    await tester.runAsync(() async {
+      await precacheImage(
+          const AssetImage(AppLogo.asset), tester.element(find.byType(MaterialApp)));
+    });
+    await tester.pump(const Duration(milliseconds: 200));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
   }
 
@@ -137,13 +147,13 @@ void main() {
   testWidgets('home', (t) => shot(t, const Shell(), '03_home'));
   testWidgets('appointments', (t) async {
     await shot(t, const Shell(), '04_appointments', after: () async {
-      await t.tap(find.byIcon(Icons.calendar_month_outlined));
+      await t.tap(appIcon(Hi.calendar).last);
       await t.pump(const Duration(milliseconds: 400));
     });
   });
   testWidgets('appointments week', (t) async {
     await shot(t, const Shell(), '05_week', after: () async {
-      await t.tap(find.byIcon(Icons.calendar_month_outlined));
+      await t.tap(appIcon(Hi.calendar).last);
       await t.pump(const Duration(milliseconds: 400));
       await t.tap(find.text('هفتگی'));
       await t.pump(const Duration(milliseconds: 400));
@@ -151,7 +161,7 @@ void main() {
   });
   testWidgets('appointments month', (t) async {
     await shot(t, const Shell(), '06_month', after: () async {
-      await t.tap(find.byIcon(Icons.calendar_month_outlined));
+      await t.tap(appIcon(Hi.calendar).last);
       await t.pump(const Duration(milliseconds: 400));
       await t.tap(find.text('ماهانه'));
       await t.pump(const Duration(milliseconds: 400));
@@ -159,13 +169,13 @@ void main() {
   });
   testWidgets('customers', (t) async {
     await shot(t, const Shell(), '07_customers', after: () async {
-      await t.tap(find.byIcon(Icons.people_alt_outlined));
+      await t.tap(appIcon(Hi.users).last);
       await t.pump(const Duration(milliseconds: 400));
     });
   });
   testWidgets('manage', (t) async {
     await shot(t, const Shell(), '08_manage', after: () async {
-      await t.tap(find.byIcon(Icons.grid_view_outlined));
+      await t.tap(appIcon(Hi.grid).last);
       await t.pump(const Duration(milliseconds: 400));
     });
   });
@@ -200,7 +210,7 @@ void main() {
   });
   testWidgets('quick add sheet', (t) async {
     await shot(t, const Shell(), '21_quick_add', after: () async {
-      await t.tap(find.byIcon(Icons.add_rounded).last);
+      await t.tap(appIcon(Hi.add).last);
       await t.pump(const Duration(milliseconds: 500));
     });
   });

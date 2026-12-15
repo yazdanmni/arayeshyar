@@ -17,6 +17,40 @@ class Notifier {
   static const _channelName = 'یادآوری نوبت‌ها';
   static const _channelDesc = 'اعلان یادآوری نوبت مشتریان سالن';
 
+  /// URI of the device ringtone chosen by the user ('' = default alarm sound).
+  static String soundUri = '';
+
+  /// Stable short hash used to give each sound its own Android channel, since
+  /// Android fixes a channel's sound at creation time.
+  static String _hash(String s) {
+    var h = 0x811c9dc5;
+    for (final c in s.codeUnits) {
+      h ^= c;
+      h = (h * 0x01000193) & 0xffffffff;
+    }
+    return h.toRadixString(16);
+  }
+
+  static String _channelFor(String uri) =>
+      uri.isEmpty ? _channelId : 'appointments_${_hash(uri)}';
+
+  static String get channelId => _channelFor(soundUri);
+
+  /// Applies a new ringtone and removes the previous custom channel so the
+  /// Android notification settings don't fill up with stale entries.
+  static Future<void> setSound(String uri) async {
+    final prev = soundUri;
+    if (prev == uri) return;
+    soundUri = uri;
+    if (prev.isNotEmpty) {
+      try {
+        final android = _plugin.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+        await android?.deleteNotificationChannel(channelId: _channelFor(prev));
+      } catch (_) {}
+    }
+  }
+
   static Future<void> init() async {
     if (_ready) return;
     tzdata.initializeTimeZones();
@@ -26,7 +60,7 @@ class Notifier {
       // keep default location if tz data is unavailable
     }
 
-    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const android = AndroidInitializationSettings('@drawable/ic_stat_logo');
     const ios = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
@@ -72,26 +106,32 @@ class Notifier {
 
   static int idFor(String apptId) => apptId.hashCode & 0x7fffffff;
 
-  static NotificationDetails get _details => const NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelId,
-          _channelName,
-          channelDescription: _channelDesc,
-          importance: Importance.max,
-          priority: Priority.high,
-          playSound: true,
-          enableVibration: true,
-          color: Color(0xFF9E9EFF),
-          category: AndroidNotificationCategory.reminder,
-          visibility: NotificationVisibility.public,
-        ),
-        iOS: DarwinNotificationDetails(
-          presentAlert: true,
-          presentSound: true,
-          presentBadge: true,
-          interruptionLevel: InterruptionLevel.timeSensitive,
-        ),
-      );
+  static NotificationDetails get _details {
+    final uri = soundUri;
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        _channelFor(uri),
+        _channelName,
+        channelDescription: _channelDesc,
+        importance: Importance.max,
+        priority: Priority.max,
+        playSound: true,
+        // The device's own ringtone, played on the alarm audio stream.
+        sound: uri.isEmpty ? null : UriAndroidNotificationSound(uri),
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+        enableVibration: true,
+        color: const Color(0xFF9E9EFF),
+        category: AndroidNotificationCategory.alarm,
+        visibility: NotificationVisibility.public,
+      ),
+      iOS: const DarwinNotificationDetails(
+        presentAlert: true,
+        presentSound: true,
+        presentBadge: true,
+        interruptionLevel: InterruptionLevel.timeSensitive,
+      ),
+    );
+  }
 
   static Future<void> scheduleFor(Appt a) async {
     await init();

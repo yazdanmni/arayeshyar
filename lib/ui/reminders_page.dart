@@ -4,8 +4,10 @@ import '../app_theme.dart';
 import '../data/store.dart';
 import '../jalali_utils.dart';
 import '../notifications.dart';
+import '../ringtone.dart';
 import 'appointment_form_page.dart';
 import 'glass.dart';
+import 'icons.dart';
 import 'nav.dart';
 import 'widgets.dart';
 
@@ -33,7 +35,7 @@ class RemindersPage extends StatelessWidget {
                   ),
                   Expanded(
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
+                      padding: Layout.page(context),
                       physics: const BouncingScrollPhysics(),
                       children: [
                         GlassPanel(
@@ -60,13 +62,13 @@ class RemindersPage extends StatelessWidget {
                                       store.notificationsEnabled
                                           ? 'آلارم روی گوشی زمان‌بندی می‌شود'
                                           : 'اعلان‌ها خاموش است',
-                                      style: T.cap.copyWith(fontSize: 10.5),
+                                      style: T.cap.copyWith(fontSize: 11.5),
                                     ),
                                   ],
                                 ),
                               ),
                               const IconBadge(
-                                  icon: Icons.notifications_active_outlined,
+                                  icon: Hi.notificationActive,
                                   color: C.amber,
                                   size: 38),
                             ],
@@ -80,7 +82,7 @@ class RemindersPage extends StatelessWidget {
                                 label: 'اجازه اعلان',
                                 primary: false,
                                 height: 46,
-                                icon: Icons.shield_outlined,
+                                icon: Hi.shield,
                                 onPressed: () async {
                                   final ok = await Notifier.requestPermissions();
                                   if (context.mounted) {
@@ -97,7 +99,7 @@ class RemindersPage extends StatelessWidget {
                                 label: 'اعلان آزمایشی',
                                 primary: false,
                                 height: 46,
-                                icon: Icons.play_circle_outline_rounded,
+                                icon: Hi.playCircle,
                                 onPressed: () async {
                                   await Notifier.requestPermissions();
                                   await Notifier.showTest();
@@ -127,13 +129,59 @@ class RemindersPage extends StatelessWidget {
                           }).toList(),
                         ),
                         const SizedBox(height: 18),
+                        const SectionTitle(title: 'صدای آلارم'),
+                        GlassPanel(
+                          radius: 20,
+                          blur: 18,
+                          tint: 0.05,
+                          borderOpacity: 0.14,
+                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+                          onTap: DeviceRingtones.supported
+                              ? () => _pickRingtone(context)
+                              : null,
+                          child: Row(
+                            children: [
+                              const IconBadge(icon: Hi.sound, color: C.violet, size: 40),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      store.ringtoneTitle.isEmpty
+                                          ? 'آلارم پیش‌فرض گوشی'
+                                          : store.ringtoneTitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: T.h3.copyWith(fontSize: 14),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      DeviceRingtones.supported
+                                          ? 'برای تغییر، از رینگتون‌های خود گوشی انتخاب کنید'
+                                          : 'در iOS صدای اعلان سیستمی پخش می‌شود',
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: T.cap.copyWith(fontSize: 11.5),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (DeviceRingtones.supported) ...[
+                                const SizedBox(width: 6),
+                                const AppIcon(Hi.chevronForward, size: 18, color: C.ink3),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 18),
                         SectionTitle(
                           title: 'نوبت‌های زمان‌بندی‌شده',
                           action: '${fa(upcoming.length.toString())} مورد',
                         ),
                         if (upcoming.isEmpty)
                           EmptyState(
-                            icon: Icons.alarm_off_rounded,
+                            icon: Hi.alarmOff,
                             title: 'نوبت آینده‌ای وجود ندارد',
                             subtitle: 'برای نوبت‌های آینده، اعلان به‌صورت خودکار زمان‌بندی می‌شود.',
                           )
@@ -167,12 +215,12 @@ class RemindersPage extends StatelessWidget {
                                             Text(a.customerName,
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
-                                                style: T.h3.copyWith(fontSize: 13)),
+                                                style: T.h3.copyWith(fontSize: 13.5)),
                                             Text(
                                               '${jDate(a.dateTime)} • ${clock(a.start)} • ${a.serviceName}',
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: T.cap.copyWith(fontSize: 10),
+                                              style: T.cap.copyWith(fontSize: 11),
                                             ),
                                           ],
                                         ),
@@ -197,12 +245,12 @@ class RemindersPage extends StatelessWidget {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(Icons.info_outline_rounded, size: 15, color: C.ink3),
+                              const AppIcon(Hi.info, size: 15, color: C.ink3),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'یادآوری‌ها کاملاً آفلاین روی گوشی زمان‌بندی می‌شوند. برای ارسال دقیق، دسترسی «اعلان» و «آلارم دقیق» را در تنظیمات اندروید فعال کنید.',
-                                  style: T.cap.copyWith(fontSize: 10.5, height: 1.9),
+                                  'یادآوری‌ها کاملاً آفلاین روی گوشی زمان‌بندی می‌شوند و صدای آلارم از رینگتون‌های خود گوشی پخش می‌شود. برای ارسال دقیق، دسترسی «اعلان» و «آلارم دقیق» را در تنظیمات اندروید فعال کنید.',
+                                  style: T.cap.copyWith(fontSize: 11.5, height: 1.9),
                                 ),
                               ),
                             ],
@@ -217,6 +265,180 @@ class RemindersPage extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Future<void> _pickRingtone(BuildContext context) async {
+    final store = AppStore.i;
+    await showGlassSheet<void>(
+      context: context,
+      builder: (ctx) => _RingtoneSheet(store: store),
+    );
+  }
+}
+
+/// Bottom sheet listing the device's own ringtones with a short preview.
+class _RingtoneSheet extends StatefulWidget {
+  const _RingtoneSheet({required this.store});
+  final AppStore store;
+
+  @override
+  State<_RingtoneSheet> createState() => _RingtoneSheetState();
+}
+
+class _RingtoneSheetState extends State<_RingtoneSheet> {
+  List<RingtoneOption>? _items;
+  String? _playing;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final list = await DeviceRingtones.list();
+    if (!mounted) return;
+    setState(() => _items = list);
+  }
+
+  @override
+  void dispose() {
+    DeviceRingtones.stop();
+    super.dispose();
+  }
+
+  Future<void> _preview(RingtoneOption o) async {
+    if (_playing == o.uri) {
+      await DeviceRingtones.stop();
+      if (mounted) setState(() => _playing = null);
+      return;
+    }
+    setState(() => _playing = o.uri);
+    await DeviceRingtones.preview(o.uri, seconds: 4);
+    await Future<void>.delayed(const Duration(seconds: 4));
+    if (mounted && _playing == o.uri) setState(() => _playing = null);
+  }
+
+  Future<void> _select(RingtoneOption? o) async {
+    await DeviceRingtones.stop();
+    await widget.store.setRingtone(o?.uri ?? '', o?.title ?? '');
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    Navigator.pop(context);
+    messenger?.clearSnackBars();
+    messenger?.showSnackBar(SnackBar(
+      content: Text(
+        o == null
+            ? 'صدای آلارم روی پیش‌فرض گوشی تنظیم شد'
+            : 'صدای آلارم: ${o.title}',
+        style: T.body.copyWith(fontSize: 13.5),
+      ),
+      duration: const Duration(seconds: 2),
+      margin: const EdgeInsets.all(16),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final current = widget.store.ringtoneUri;
+    final maxH = MediaQuery.of(context).size.height * 0.55;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('صدای آلارم', style: T.h2),
+        const SizedBox(height: 4),
+        Text('یکی از رینگتون‌های گوشی را انتخاب کنید', style: T.cap),
+        const SizedBox(height: 12),
+        ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxH),
+          child: _items == null
+              ? const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 26),
+                  child: SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: C.accent),
+                  ),
+                )
+              : ListView(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  children: [
+                    _row(
+                      title: 'آلارم پیش‌فرض گوشی',
+                      type: 'پیش‌فرض سیستم',
+                      uri: '',
+                      selected: current.isEmpty,
+                      previewUri: _items!.isNotEmpty ? _items!.first.uri : null,
+                      onSelect: () => _select(null),
+                    ),
+                    ..._items!.map((o) => _row(
+                          title: o.title,
+                          type: o.typeLabel,
+                          uri: o.uri,
+                          selected: current == o.uri,
+                          previewUri: o.uri,
+                          onSelect: () => _select(o),
+                        )),
+                  ],
+                ),
+        ),
+        const SizedBox(height: 6),
+      ],
+    );
+  }
+
+  Widget _row({
+    required String title,
+    required String type,
+    required String uri,
+    required bool selected,
+    required String? previewUri,
+    required VoidCallback onSelect,
+  }) {
+    final playing = _playing != null && _playing == (uri.isEmpty ? previewUri : uri);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: GlassPanel(
+        radius: 16,
+        blur: 12,
+        tint: selected ? 0.10 : 0.04,
+        borderOpacity: selected ? 0.32 : 0.10,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        onTap: onSelect,
+        child: Row(
+          children: [
+            if (previewUri != null)
+              GlassIconButton(
+                icon: playing ? Hi.close : Hi.playCircle,
+                size: 34,
+                color: playing ? C.rose : C.accent,
+                onTap: () => _preview(RingtoneOption(title: title, uri: previewUri, type: 'alarm')),
+              ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: T.body.copyWith(
+                          fontSize: 13.5,
+                          fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
+                  const SizedBox(height: 2),
+                  Text(type, style: T.cap.copyWith(fontSize: 11.5)),
+                ],
+              ),
+            ),
+            if (selected) ...[
+              const SizedBox(width: 8),
+              const AppIcon(Hi.checkCircle, color: C.accent, size: 19),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

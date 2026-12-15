@@ -8,6 +8,7 @@ import '../app_theme.dart';
 import '../data/models.dart';
 import '../data/store.dart';
 import 'glass.dart';
+import 'icons.dart';
 import 'pickers.dart';
 import 'widgets.dart';
 
@@ -129,7 +130,7 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                                         colors: [C.accent, C.accent2]),
                                     border: Border.all(color: C.bg, width: 2),
                                   ),
-                                  child: const Icon(Icons.add_rounded,
+                                  child: const AppIcon(Hi.add,
                                       size: 16, color: Color(0xFF0B0C14)),
                                 ),
                               ),
@@ -138,7 +139,7 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                           const SizedBox(height: 12),
                           GlassChip(
                             label: _photo.isEmpty ? 'افزودن تصویر' : 'تغییر تصویر',
-                            icon: Icons.photo_camera_back_outlined,
+                            icon: Hi.camera,
                             onTap: _pickPhoto,
                           ),
                         ],
@@ -163,7 +164,7 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                     GlassSelect(
                       label: 'دسته‌بندی',
                       value: _tag,
-                      icon: Icons.sell_outlined,
+                      icon: Hi.tag,
                       onTap: () async {
                         final v = await pickOptionSheet<String>(
                           context,
@@ -194,12 +195,12 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 10),
-                      Text(_error!, style: T.cap.copyWith(color: C.rose, fontSize: 11.5)),
+                      Text(_error!, style: T.cap.copyWith(color: C.rose, fontSize: 12)),
                     ],
                     const SizedBox(height: 18),
                     GlassButton(
                       label: _isEdit ? 'ذخیره تغییرات' : 'ذخیره مشتری',
-                      icon: Icons.check_rounded,
+                      icon: Hi.tick,
                       onPressed: _save,
                     ),
                   ],

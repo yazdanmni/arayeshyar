@@ -5,6 +5,7 @@ import '../app_theme.dart';
 import '../data/store.dart';
 import '../jalali_utils.dart';
 import 'glass.dart';
+import 'icons.dart';
 import 'login_page.dart';
 import 'nav.dart';
 import 'pickers.dart';
@@ -32,7 +33,7 @@ class SettingsPage extends StatelessWidget {
                   ),
                   Expanded(
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
+                      padding: Layout.page(context),
                       physics: const BouncingScrollPhysics(),
                       children: [
                         GlassPanel(
@@ -52,12 +53,12 @@ class SettingsPage extends StatelessWidget {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: T.h3.copyWith(fontSize: 13.5)),
-                                    Text(store.email, style: T.cap.copyWith(fontSize: 10.5)),
+                                    Text(store.email, style: T.cap.copyWith(fontSize: 11.5)),
                                   ],
                                 ),
                               ),
                               const IconBadge(
-                                  icon: Icons.verified_user_outlined, color: C.mint, size: 36),
+                                  icon: Hi.shieldCheck, color: C.mint, size: 36),
                             ],
                           ),
                         ),
@@ -94,7 +95,7 @@ class SettingsPage extends StatelessWidget {
                                           store.autoBackup
                                               ? 'هر ۳ روز یک‌بار از داده‌ها نسخه پشتیبان ساخته می‌شود'
                                               : 'بکاپ خودکار غیرفعال است',
-                                          style: T.cap.copyWith(fontSize: 10.5),
+                                          style: T.cap.copyWith(fontSize: 11.5),
                                         ),
                                       ],
                                     ),
@@ -110,10 +111,10 @@ class SettingsPage extends StatelessWidget {
                                       store.lastBackupAt == null
                                           ? 'هنوز بکاپی ساخته نشده'
                                           : 'آخرین بکاپ: ${jDateFull(store.lastBackupAt!)}',
-                                      style: T.cap.copyWith(fontSize: 10.5),
+                                      style: T.cap.copyWith(fontSize: 11.5),
                                     ),
                                     const Spacer(),
-                                    const Icon(Icons.cloud_done_outlined,
+                                    const AppIcon(Hi.cloudCheck,
                                         size: 15, color: C.mint),
                                   ],
                                 ),
@@ -124,7 +125,7 @@ class SettingsPage extends StatelessWidget {
                         const SizedBox(height: 10),
                         GlassButton(
                           label: 'ساخت بکاپ همین حالا',
-                          icon: Icons.backup_outlined,
+                          icon: Hi.cloudBackup,
                           height: 48,
                           onPressed: () async {
                             final b = await store.backupNow();
@@ -142,7 +143,7 @@ class SettingsPage extends StatelessWidget {
                                 label: 'بازیابی آخرین بکاپ',
                                 primary: false,
                                 height: 46,
-                                icon: Icons.restore_rounded,
+                                icon: Hi.restore,
                                 onPressed: () async {
                                   final ok = await confirmSheet(
                                     context,
@@ -167,7 +168,7 @@ class SettingsPage extends StatelessWidget {
                                 label: 'لیست بکاپ‌ها',
                                 primary: false,
                                 height: 46,
-                                icon: Icons.history_rounded,
+                                icon: Hi.history,
                                 onPressed: () async {
                                   final list = await store.backups();
                                   if (!context.mounted) return;
@@ -222,14 +223,14 @@ class SettingsPage extends StatelessWidget {
                                                     child: Row(
                                                       children: [
                                                         Text('${b.sizeKb} KB',
-                                                            style: T.cap.copyWith(fontSize: 9.5)),
+                                                            style: T.cap.copyWith(fontSize: 10.5)),
                                                         const Spacer(),
                                                         Text(jDateFull(b.at),
                                                             style: T.body.copyWith(
-                                                                fontSize: 12,
+                                                                fontSize: 12.5,
                                                                 fontWeight: FontWeight.w600)),
                                                         const SizedBox(width: 8),
-                                                        const Icon(Icons.restore_rounded,
+                                                        const AppIcon(Hi.restore,
                                                             size: 15, color: C.accent),
                                                       ],
                                                     ),
@@ -250,7 +251,7 @@ class SettingsPage extends StatelessWidget {
                         const SizedBox(height: 18),
                         const SectionTitle(title: 'اعلان و یادآوری'),
                         ToolTile(
-                          icon: Icons.alarm_rounded,
+                          icon: Hi.alarm,
                           title: 'یادآوری نوبت‌ها',
                           subtitle: '${fa(store.defaultReminder.toString())} دقیقه قبل از نوبت',
                           color: C.amber,
@@ -260,7 +261,7 @@ class SettingsPage extends StatelessWidget {
                         const SizedBox(height: 18),
                         const SectionTitle(title: 'درباره'),
                         ToolTile(
-                          icon: Icons.favorite_border_rounded,
+                          icon: Hi.heart,
                           title: 'درباره آریاشیار',
                           subtitle: 'اینستاگرام yazdanmni • ساخته شده با عشق یزدان منوچهری',
                           color: C.rose,
@@ -268,7 +269,7 @@ class SettingsPage extends StatelessWidget {
                         ),
                         const SizedBox(height: 9),
                         ToolTile(
-                          icon: Icons.logout_rounded,
+                          icon: Hi.logout,
                           title: 'خروج از حساب',
                           subtitle: 'داده‌ها روی گوشی می‌مانند',
                           color: C.ink3,
@@ -294,7 +295,7 @@ class SettingsPage extends StatelessWidget {
                         const SizedBox(height: 20),
                         Center(
                           child: Text('آریاشیار • نسخه ۱.۰.۰ • کاملاً آفلاین',
-                              style: T.cap.copyWith(fontSize: 10, color: C.ink3)),
+                              style: T.cap.copyWith(fontSize: 11, color: C.ink3)),
                         ),
                       ],
                     ),
@@ -338,30 +339,25 @@ class AboutPage extends StatelessWidget {
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
+                  padding: Layout.page(context),
                   physics: const BouncingScrollPhysics(),
                   children: [
                     Center(
                       child: Container(
-                        width: 88,
-                        height: 88,
+                        padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: const LinearGradient(
+                          borderRadius: BorderRadius.circular(30),
+                          gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [Color(0xFF4B44C9), Color(0xFF8B5BD6)],
+                            colors: [
+                              Colors.white.withValues(alpha: 0.24),
+                              Colors.white.withValues(alpha: 0.05),
+                            ],
                           ),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
-                          boxShadow: [
-                            BoxShadow(
-                                color: C.accent.withValues(alpha: 0.4),
-                                blurRadius: 34,
-                                spreadRadius: 1),
-                          ],
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
                         ),
-                        child: const Icon(Icons.content_cut_rounded,
-                            color: Colors.white, size: 36),
+                        child: const AppLogo(size: 86, radius: 26),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -382,18 +378,18 @@ class AboutPage extends StatelessWidget {
                           const SizedBox(height: 8),
                           Text(
                             'آریاشیار یک دستیار کامل و آفلاین برای سالن‌های زیبایی است: مدیریت خدمات و تعرفه‌ها، دفتر مشتریان، تقویم نوبت‌ها با بررسی تداخل، یادآوری با آلارم، مالی و موجودی، گالری نمونه‌کار و بکاپ خودکار. همه داده‌ها روی گوشی خود شما ذخیره می‌شوند و اپ بدون اینترنت کار می‌کند.',
-                            style: T.body2.copyWith(fontSize: 12, height: 2),
+                            style: T.body2.copyWith(fontSize: 12.5, height: 2),
                             textAlign: TextAlign.right,
                           ),
                           const SizedBox(height: 12),
                           const Divider(color: Colors.white12, height: 1),
                           const SizedBox(height: 10),
-                          _feature(Icons.design_services_rounded, 'خدمات و تعرفه‌های قابل تنظیم'),
-                          _feature(Icons.people_alt_outlined, 'دفتر مشتریان با سوابق و بدهی'),
-                          _feature(Icons.event_available_rounded, 'تقویم شمسی و بررسی تداخل نوبت'),
-                          _feature(Icons.alarm_rounded, 'یادآوری نوبت با آلارم گوشی'),
-                          _feature(Icons.account_balance_wallet_outlined, 'مالی، فروش و موجودی'),
-                          _feature(Icons.backup_outlined, 'بکاپ خودکار هر ۳ روز'),
+                          _feature(Hi.services, 'خدمات و تعرفه‌های قابل تنظیم'),
+                          _feature(Hi.users, 'دفتر مشتریان با سوابق و بدهی'),
+                          _feature(Hi.calendarCheck, 'تقویم شمسی و بررسی تداخل نوبت'),
+                          _feature(Hi.alarm, 'یادآوری نوبت با آلارم گوشی'),
+                          _feature(Hi.wallet, 'مالی، فروش و موجودی'),
+                          _feature(Hi.cloudBackup, 'بکاپ خودکار هر ۳ روز'),
                         ],
                       ),
                     ),
@@ -418,8 +414,8 @@ class AboutPage extends StatelessWidget {
                                 colors: [Color(0xFFF9CE34), Color(0xFFEE2A7B), Color(0xFF6228D7)],
                               ),
                             ),
-                            child: const Icon(Icons.camera_alt_outlined,
-                                color: Colors.white, size: 22),
+                            child: const AppIcon(Hi.instagram,
+                                color: Colors.white, size: 23),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -427,11 +423,11 @@ class AboutPage extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text('اینستاگرام ما', style: T.h3.copyWith(fontSize: 13.5)),
-                                Text('\u200E@yazdanmni\u200E', style: T.cap.copyWith(fontSize: 11)),
+                                Text('\u200E@yazdanmni\u200E', style: T.cap.copyWith(fontSize: 11.5)),
                               ],
                             ),
                           ),
-                          const Icon(Icons.open_in_new_rounded, size: 16, color: C.ink3),
+                          const AppIcon(Hi.externalLink, size: 16, color: C.ink3),
                         ],
                       ),
                     ),
@@ -440,17 +436,17 @@ class AboutPage extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text('ساخته شده با ',
-                            style: T.body2.copyWith(fontSize: 12, color: C.ink2)),
-                        const Icon(Icons.favorite_rounded, size: 14, color: C.rose),
+                            style: T.body2.copyWith(fontSize: 12.5, color: C.ink2)),
+                        const AppIcon(Hi.heart, size: 14, color: C.rose),
                         Text(' یزدان منوچهری',
                             style: T.body2.copyWith(
-                                fontSize: 12, color: C.ink, fontWeight: FontWeight.w600)),
+                                fontSize: 12.5, color: C.ink, fontWeight: FontWeight.w600)),
                       ],
                     ),
                     const SizedBox(height: 6),
                     Center(
                       child: Text('برای سالن‌های زیبایی ایران',
-                          style: T.cap.copyWith(fontSize: 10, color: C.ink3)),
+                          style: T.cap.copyWith(fontSize: 11, color: C.ink3)),
                     ),
                   ],
                 ),
@@ -462,17 +458,17 @@ class AboutPage extends StatelessWidget {
     );
   }
 
-  Widget _feature(IconData icon, String text) {
+  Widget _feature(AppIconData icon, String text) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         children: [
           Expanded(
             child: Text(text,
-                style: T.body2.copyWith(fontSize: 11.5), textAlign: TextAlign.right),
+                style: T.body2.copyWith(fontSize: 12), textAlign: TextAlign.right),
           ),
           const SizedBox(width: 8),
-          Icon(icon, size: 14, color: C.accent),
+          AppIcon(icon, size: 14, color: C.accent),
         ],
       ),
     );

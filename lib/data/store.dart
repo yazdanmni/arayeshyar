@@ -55,6 +55,10 @@ class AppStore extends ChangeNotifier {
   bool autoBackup = true;
   bool notificationsEnabled = true;
   int defaultReminder = 30;
+
+  /// Device ringtone used for appointment alarms ('' = system default alarm).
+  String ringtoneUri = '';
+  String ringtoneTitle = '';
   DateTime? lastBackupAt;
 
   bool get loggedIn => email.isNotEmpty;
@@ -93,6 +97,9 @@ class AppStore extends ChangeNotifier {
     autoBackup = prefs.getBool('auto_backup') ?? true;
     notificationsEnabled = prefs.getBool('notif_enabled') ?? true;
     defaultReminder = prefs.getInt('default_reminder') ?? 30;
+    ringtoneUri = prefs.getString('ringtone_uri') ?? '';
+    ringtoneTitle = prefs.getString('ringtone_title') ?? '';
+    Notifier.soundUri = ringtoneUri;
     if (email.isNotEmpty) {
       await _loadFor(email);
     }
@@ -382,6 +389,17 @@ class AppStore extends ChangeNotifier {
   Future<void> setDefaultReminder(int minutes) async {
     defaultReminder = minutes;
     await _prefs?.setInt('default_reminder', minutes);
+    notifyListeners();
+  }
+
+  /// Chooses which device ringtone the appointment alarm should play.
+  Future<void> setRingtone(String uri, String title) async {
+    ringtoneUri = uri;
+    ringtoneTitle = title;
+    await _prefs?.setString('ringtone_uri', uri);
+    await _prefs?.setString('ringtone_title', title);
+    await Notifier.setSound(uri);
+    if (notificationsEnabled) await Notifier.resync(appts);
     notifyListeners();
   }
 

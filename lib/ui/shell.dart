@@ -9,6 +9,7 @@ import 'appointments_page.dart';
 import 'customer_form_page.dart';
 import 'customers_page.dart';
 import 'glass.dart';
+import 'icons.dart';
 import 'home_page.dart';
 import 'manage_page.dart';
 import 'nav.dart';
@@ -69,7 +70,7 @@ class _ShellState extends State<Shell> {
           const SizedBox(height: 16),
           _quickTile(
             ctx,
-            icon: Icons.event_available_rounded,
+            icon: Hi.calendarCheck,
             title: 'ثبت نوبت جدید',
             subtitle: 'انتخاب مشتری، خدمت و زمان',
             color: C.accent,
@@ -81,7 +82,7 @@ class _ShellState extends State<Shell> {
           const SizedBox(height: 9),
           _quickTile(
             ctx,
-            icon: Icons.person_add_alt_1_rounded,
+            icon: Hi.userAdd,
             title: 'مشتری جدید',
             subtitle: 'ساخت پروفایل و سابقه مشتری',
             color: C.violet,
@@ -93,7 +94,7 @@ class _ShellState extends State<Shell> {
           const SizedBox(height: 9),
           _quickTile(
             ctx,
-            icon: Icons.design_services_rounded,
+            icon: Hi.services,
             title: 'خدمت جدید',
             subtitle: 'تعریف خدمت، قیمت و مدت زمان',
             color: C.mint,
@@ -109,7 +110,7 @@ class _ShellState extends State<Shell> {
 
   Widget _quickTile(
     BuildContext ctx, {
-    required IconData icon,
+    required AppIconData icon,
     required String title,
     required String subtitle,
     required Color color,
@@ -131,7 +132,7 @@ class _ShellState extends State<Shell> {
               color: color.withValues(alpha: 0.15),
               border: Border.all(color: color.withValues(alpha: 0.3)),
             ),
-            child: Icon(icon, size: 18, color: color),
+            child: AppIcon(icon, size: 19, color: color),
           ),
           const SizedBox(width: 11),
           Expanded(
@@ -140,11 +141,11 @@ class _ShellState extends State<Shell> {
               children: [
                 Text(title, style: T.h3.copyWith(fontSize: 13.5)),
                 const SizedBox(height: 2),
-                Text(subtitle, style: T.cap.copyWith(fontSize: 10.5)),
+                Text(subtitle, style: T.cap.copyWith(fontSize: 11.5)),
               ],
             ),
           ),
-          const Icon(Icons.chevron_left_rounded, size: 18, color: C.ink3),
+          const AppIcon(Hi.chevronForward, size: 18, color: C.ink3),
         ],
       ),
     );
@@ -163,10 +164,10 @@ class _BottomNav extends StatelessWidget {
   final VoidCallback onQuickAdd;
 
   static const _items = [
-    (icon: Icons.home_outlined, active: Icons.home_rounded, label: 'خانه'),
-    (icon: Icons.calendar_month_outlined, active: Icons.calendar_month_rounded, label: 'نوبت‌ها'),
-    (icon: Icons.people_alt_outlined, active: Icons.people_alt_rounded, label: 'مشتریان'),
-    (icon: Icons.grid_view_outlined, active: Icons.grid_view_rounded, label: 'مدیریت'),
+    (icon: Hi.home, active: Hi.home, label: 'خانه'),
+    (icon: Hi.calendar, active: Hi.calendar, label: 'نوبت‌ها'),
+    (icon: Hi.users, active: Hi.users, label: 'مشتریان'),
+    (icon: Hi.grid, active: Hi.grid, label: 'مدیریت'),
   ];
 
   @override
@@ -174,14 +175,16 @@ class _BottomNav extends StatelessWidget {
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.only(bottom: 10),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: Row(
-          children: [
-            Expanded(child: _GlassPill(index: index, items: _items, onChanged: onChanged)),
-            const SizedBox(width: 10),
-            _QuickOrb(onTap: onQuickAdd),
-          ],
+      child: PageWidth(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: (Layout.side(context) - 4).clamp(6.0, 400.0)),
+          child: Row(
+            children: [
+              Expanded(child: _GlassPill(index: index, items: _items, onChanged: onChanged)),
+              const SizedBox(width: 10),
+              _QuickOrb(onTap: onQuickAdd),
+            ],
+          ),
         ),
       ),
     );
@@ -192,7 +195,7 @@ class _GlassPill extends StatefulWidget {
   const _GlassPill({required this.index, required this.items, required this.onChanged});
 
   final int index;
-  final List<({IconData icon, IconData active, String label})> items;
+  final List<({AppIconData icon, AppIconData active, String label})> items;
   final ValueChanged<int> onChanged;
 
   @override
@@ -213,18 +216,8 @@ class _GlassPillState extends State<_GlassPill> with SingleTickerProviderStateMi
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       height: 68,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(34),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.45),
-            blurRadius: 26,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(34),
         child: Stack(
@@ -292,32 +285,24 @@ class _GlassPillState extends State<_GlassPill> with SingleTickerProviderStateMi
                                   )
                                 : null,
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: sel ? 0.32 : 0),
+                              color: Colors.white.withValues(alpha: sel ? 0.34 : 0),
                               width: 1,
                             ),
-                            boxShadow: sel
-                                ? [
-                                    BoxShadow(
-                                      color: C.accent.withValues(alpha: 0.28),
-                                      blurRadius: 16,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ]
-                                : null,
                           ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(
+                              AppIcon(
                                 sel ? item.active : item.icon,
-                                size: 20,
-                                color: sel ? Colors.white : C.ink2.withValues(alpha: 0.72),
+                                size: 21,
+                                strokeWidth: sel ? 2.0 : 1.6,
+                                color: sel ? Colors.white : C.ink2.withValues(alpha: 0.78),
                               ),
                               const SizedBox(height: 3),
                               Text(
                                 item.label,
                                 style: T.cap.copyWith(
-                                  fontSize: 9,
+                                  fontSize: 10,
                                   height: 1.1,
                                   fontWeight: sel ? FontWeight.w700 : FontWeight.w400,
                                   color: sel ? Colors.white : C.ink2.withValues(alpha: 0.65),
@@ -424,7 +409,7 @@ class _QuickOrbState extends State<_QuickOrb> with SingleTickerProviderStateMixi
         child: AnimatedBuilder(
           animation: _c,
           builder: (_, __) {
-            final pulse = 0.18 + 0.10 * _c.value;
+            final pulse = 0.10 + 0.06 * _c.value;
             return Container(
               width: 60,
               height: 60,
@@ -435,14 +420,8 @@ class _QuickOrbState extends State<_QuickOrb> with SingleTickerProviderStateMixi
                   end: Alignment.bottomRight,
                   colors: [Color(0xFFB9B9FF), Color(0xFF6E6BF5), Color(0xFF8B5BD6)],
                 ),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.2),
-                boxShadow: [
-                  BoxShadow(
-                    color: C.accent.withValues(alpha: pulse + 0.22),
-                    blurRadius: 26,
-                    spreadRadius: 1,
-                  ),
-                ],
+                border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.45 + pulse), width: 1.3),
               ),
               child: Stack(
                 children: [
@@ -462,7 +441,7 @@ class _QuickOrbState extends State<_QuickOrb> with SingleTickerProviderStateMixi
                     ),
                   ),
                   const Center(
-                    child: Icon(Icons.add_rounded, color: Color(0xFF12121E), size: 28),
+                    child: AppIcon(Hi.add, color: Color(0xFF12121E), size: 28, strokeWidth: 2.2),
                   ),
                 ],
               ),

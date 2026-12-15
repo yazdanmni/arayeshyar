@@ -7,6 +7,7 @@ import '../jalali_utils.dart';
 import 'appointment_form_page.dart';
 import 'customer_form_page.dart';
 import 'glass.dart';
+import 'icons.dart';
 import 'nav.dart';
 import 'pickers.dart';
 import 'widgets.dart';
@@ -51,13 +52,13 @@ class CustomerProfilePage extends StatelessWidget {
                     title: 'پروفایل مشتری',
                     subtitle: 'سوابق و حساب مشتری',
                     onBack: () => Navigator.pop(context),
-                    trailingIcon: Icons.edit_outlined,
+                    trailingIcon: Hi.edit,
                     onTrailing: () =>
                         Navigator.of(context).push(glassRoute(CustomerFormPage(customer: c))),
                   ),
                   Expanded(
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
+                      padding: Layout.page(context),
                       physics: const BouncingScrollPhysics(),
                       children: [
                         GlassPanel(
@@ -88,7 +89,7 @@ class CustomerProfilePage extends StatelessWidget {
                                         style: T.h1.copyWith(fontSize: 19)),
                                     const SizedBox(height: 3),
                                     Text(c.phone.isEmpty ? 'بدون شماره' : fa(c.phone),
-                                        style: T.cap.copyWith(fontSize: 11, color: Colors.white70)),
+                                        style: T.cap.copyWith(fontSize: 11.5, color: Colors.white70)),
                                     const SizedBox(height: 6),
                                     StatusPill(label: c.tag, color: tagColor),
                                   ],
@@ -127,16 +128,16 @@ class CustomerProfilePage extends StatelessWidget {
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const IconBadge(icon: Icons.sticky_note_2_outlined, color: C.violet),
+                                const IconBadge(icon: Hi.stickyNote, color: C.violet),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
-                                      Text('یادداشت اختصاصی', style: T.h3.copyWith(fontSize: 12.5)),
+                                      Text('یادداشت اختصاصی', style: T.h3.copyWith(fontSize: 13)),
                                       const SizedBox(height: 3),
                                       Text(c.note,
-                                          style: T.cap.copyWith(fontSize: 11, height: 1.9),
+                                          style: T.cap.copyWith(fontSize: 11.5, height: 1.9),
                                           textAlign: TextAlign.right),
                                     ],
                                   ),
@@ -159,7 +160,7 @@ class CustomerProfilePage extends StatelessWidget {
                                     StatusPill(label: 'انجام شده', color: C.mint),
                                     const Spacer(),
                                     Text('آخرین مراجعه: ${jDateFull(last.dateTime)}',
-                                        style: T.h3.copyWith(fontSize: 12.5)),
+                                        style: T.h3.copyWith(fontSize: 13)),
                                   ],
                                 ),
                                 const SizedBox(height: 8),
@@ -167,7 +168,7 @@ class CustomerProfilePage extends StatelessWidget {
                                   last.note.isEmpty
                                       ? '${last.serviceName} • ${money(last.price)} تومان'
                                       : last.note,
-                                  style: T.cap.copyWith(fontSize: 11, height: 1.9),
+                                  style: T.cap.copyWith(fontSize: 11.5, height: 1.9),
                                   textAlign: TextAlign.right,
                                 ),
                               ],
@@ -181,7 +182,7 @@ class CustomerProfilePage extends StatelessWidget {
                         ),
                         if (history.isEmpty)
                           EmptyState(
-                            icon: Icons.history_rounded,
+                            icon: Hi.history,
                             title: 'سابقه‌ای ثبت نشده',
                             subtitle: 'با ثبت اولین نوبت، سوابق این مشتری ساخته می‌شود.',
                           )
@@ -198,7 +199,7 @@ class CustomerProfilePage extends StatelessWidget {
                         const SizedBox(height: 12),
                         GlassButton(
                           label: 'ثبت نوبت برای این مشتری',
-                          icon: Icons.add_rounded,
+                          icon: Hi.add,
                           onPressed: () => Navigator.of(context).push(
                             glassRoute(AppointmentFormPage()),
                           ),
@@ -243,7 +244,7 @@ class CustomerProfilePage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(label, style: T.cap.copyWith(fontSize: 10.5)),
+          Text(label, style: T.cap.copyWith(fontSize: 11.5)),
           const SizedBox(height: 6),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -262,11 +263,11 @@ class _HistoryTile extends StatelessWidget {
   final Appt appt;
   final VoidCallback? onTap;
 
-  IconData get _icon => switch (appt.serviceName) {
-        final s when s.contains('رنگ') => Icons.palette_outlined,
-        final s when s.contains('ناخن') => Icons.back_hand_outlined,
-        final s when s.contains('میکاپ') => Icons.auto_awesome_outlined,
-        _ => Icons.content_cut_rounded,
+  AppIconData get _icon => switch (appt.serviceName) {
+        final s when s.contains('رنگ') => Hi.palette,
+        final s when s.contains('ناخن') => Hi.hand,
+        final s when s.contains('میکاپ') => Hi.sparkles,
+        _ => Hi.scissors,
       };
 
   @override
@@ -288,10 +289,10 @@ class _HistoryTile extends StatelessWidget {
                 Text(appt.serviceName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: T.h3.copyWith(fontSize: 13)),
+                    style: T.h3.copyWith(fontSize: 13.5)),
                 const SizedBox(height: 2),
                 Text('${jDate(appt.dateTime)} • ساعت ${clock(appt.start)}',
-                    style: T.cap.copyWith(fontSize: 10.5)),
+                    style: T.cap.copyWith(fontSize: 11.5)),
               ],
             ),
           ),
@@ -302,7 +303,7 @@ class _HistoryTile extends StatelessWidget {
               StatusPill(label: appt.status.label, color: appt.status.color),
               const SizedBox(height: 4),
               Text(appt.price == 0 ? '—' : money(appt.price),
-                  style: T.cap.copyWith(fontSize: 9.5), textAlign: TextAlign.left),
+                  style: T.cap.copyWith(fontSize: 10.5), textAlign: TextAlign.left),
             ],
           ),
         ],

@@ -6,6 +6,7 @@ import '../data/store.dart';
 import '../jalali_utils.dart';
 import 'appointment_form_page.dart';
 import 'glass.dart';
+import 'icons.dart';
 import 'nav.dart';
 import 'widgets.dart';
 
@@ -53,12 +54,12 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
             ScreenHeader(
               title: 'نوبت‌ها',
               subtitle: 'تقویم و برنامه سالن',
-              trailingIcon: Icons.today_rounded,
+              trailingIcon: Hi.calendarToday,
               onTrailing: () => setState(() => _selected = DateTime.now()),
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 150),
+                padding: Layout.page(context, bottom: 150),
                 physics: const BouncingScrollPhysics(),
                 children: [
                   GlassSegmented(
@@ -107,7 +108,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
     if (list.isEmpty) {
       return [
         EmptyState(
-          icon: Icons.event_note_rounded,
+          icon: Hi.note,
           title: 'برای این روز نوبتی ثبت نشده',
           subtitle: 'نوبت جدید ثبت کنید؛ تداخل با نوبت‌های دیگر به‌صورت خودکار بررسی می‌شود.',
           action: 'ثبت نوبت جدید',
@@ -130,7 +131,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
         label: 'ثبت نوبت',
         primary: false,
         height: 48,
-        icon: Icons.add_rounded,
+        icon: Hi.add,
         onPressed: () => Navigator.of(context).push(
           glassRoute(AppointmentFormPage(initialDate: _selected)),
         ),
@@ -186,7 +187,7 @@ class _WeekStrip extends StatelessWidget {
           Row(
             children: [
               GlassIconButton(
-                icon: Icons.chevron_right_rounded,
+                icon: Hi.chevronBack,
                 size: 30,
                 onTap: () => onShift(-1),
               ),
@@ -194,11 +195,11 @@ class _WeekStrip extends StatelessWidget {
                 child: Text(
                   rangeLabel ?? jMonthTitle(selected),
                   textAlign: TextAlign.center,
-                  style: T.body.copyWith(fontSize: 12, fontWeight: FontWeight.w600),
+                  style: T.body.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600),
                 ),
               ),
               GlassIconButton(
-                icon: Icons.chevron_left_rounded,
+                icon: Hi.chevronForward,
                 size: 30,
                 onTap: () => onShift(1),
               ),
@@ -232,21 +233,12 @@ class _WeekStrip extends StatelessWidget {
                         color: Colors.white.withValues(alpha: isSel ? 0.25 : 0.07),
                         width: 1,
                       ),
-                      boxShadow: isSel
-                          ? [
-                              BoxShadow(
-                                color: C.accentDeep.withValues(alpha: 0.55),
-                                blurRadius: 18,
-                                offset: const Offset(0, 6),
-                              )
-                            ]
-                          : null,
                     ),
                     child: Column(
                       children: [
                         Text(jWeekDaysShort[idx],
                             style: T.cap.copyWith(
-                                fontSize: 9.5,
+                                fontSize: 10.5,
                                 color: isSel ? Colors.white70 : C.ink3)),
                         const SizedBox(height: 3),
                         Text(fa(toJ(d).day.toString()),
@@ -313,21 +305,21 @@ class _MonthCalendar extends StatelessWidget {
           Row(
             children: [
               GlassIconButton(
-                  icon: Icons.chevron_right_rounded, size: 30, onTap: () => onShift(-1)),
+                  icon: Hi.chevronBack, size: 30, onTap: () => onShift(-1)),
               Expanded(
                 child: Text(jMonthTitle(month),
                     textAlign: TextAlign.center,
-                    style: T.body.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    style: T.body.copyWith(fontSize: 13, fontWeight: FontWeight.w600)),
               ),
               GlassIconButton(
-                  icon: Icons.chevron_left_rounded, size: 30, onTap: () => onShift(1)),
+                  icon: Hi.chevronForward, size: 30, onTap: () => onShift(1)),
             ],
           ),
           const SizedBox(height: 8),
           Row(
             children: jWeekDaysShort
                 .map((d) => Expanded(
-                      child: Center(child: Text(d, style: T.cap.copyWith(fontSize: 9.5))),
+                      child: Center(child: Text(d, style: T.cap.copyWith(fontSize: 10.5))),
                     ))
                 .toList(),
           ),
@@ -361,7 +353,7 @@ class _MonthCalendar extends StatelessWidget {
                         children: [
                           Text(fa(day.toString()),
                               style: T.body.copyWith(
-                                  fontSize: 12,
+                                  fontSize: 12.5,
                                   fontWeight: isSel ? FontWeight.w700 : FontWeight.w400,
                                   color: isSel ? Colors.white : C.ink)),
                           const SizedBox(height: 2),
@@ -425,11 +417,11 @@ class _WeekGrid extends StatelessWidget {
                       child: Column(
                         children: [
                           Text(jWeekDaysShort[idx],
-                              style: T.cap.copyWith(fontSize: 9.5, color: isSel ? C.accent : C.ink3)),
+                              style: T.cap.copyWith(fontSize: 10.5, color: isSel ? C.accent : C.ink3)),
                           const SizedBox(height: 2),
                           Text(fa(toJ(d).day.toString()),
                               style: T.body.copyWith(
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                   fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
                                   color: isSel ? C.ink : C.ink2)),
                         ],
@@ -524,11 +516,6 @@ class _WeekGrid extends StatelessWidget {
                                         border: Border.all(
                                             color: a.status.color.withValues(alpha: 0.6),
                                             width: 0.8),
-                                        boxShadow: [
-                                          BoxShadow(
-                                              color: a.status.color.withValues(alpha: 0.25),
-                                              blurRadius: 8),
-                                        ],
                                       ),
                                       child: Text(
                                         a.customerName,
@@ -568,7 +555,7 @@ class _WeekGrid extends StatelessWidget {
           label: 'ثبت نوبت برای ${jDate(day)}',
           primary: false,
           height: 48,
-          icon: Icons.add_rounded,
+          icon: Hi.add,
           onPressed: () => Navigator.of(context)
               .push(glassRoute(AppointmentFormPage(initialDate: day))),
         ),
@@ -584,11 +571,10 @@ class _WeekGrid extends StatelessWidget {
           height: 6,
           decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: c,
-              boxShadow: [BoxShadow(color: c.withValues(alpha: 0.6), blurRadius: 6)]),
+              color: c),
         ),
         const SizedBox(width: 4),
-        Text(label, style: T.cap.copyWith(fontSize: 9)),
+        Text(label, style: T.cap.copyWith(fontSize: 10)),
       ],
     );
   }

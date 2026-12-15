@@ -5,6 +5,7 @@ import '../data/models.dart';
 import '../data/store.dart';
 import '../jalali_utils.dart';
 import 'glass.dart';
+import 'icons.dart';
 import 'login_page.dart';
 import 'nav.dart';
 import 'pickers.dart';
@@ -64,14 +65,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
       body: LiquidBackground(
         child: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 30),
+            padding: Layout.page(context, top: 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   children: [
                     GlassIconButton(
-                      icon: Icons.logout_rounded,
+                      icon: Hi.logout,
                       size: 40,
                       onTap: () async {
                         await AppStore.i.signOut();
@@ -113,7 +114,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                   colors: [Color(0xFF5B58C8), Color(0xFF423CA8)]),
                               border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
                             ),
-                            child: const Icon(Icons.storefront_rounded, color: Colors.white, size: 20),
+                            child: const AppIcon(Hi.store, color: Colors.white, size: 20),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -122,7 +123,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                               children: [
                                 Text('اطلاعات سالن', style: T.h2),
                                 Text('این اطلاعات در فاکتورها و پروفایل استفاده می‌شود',
-                                    style: T.cap.copyWith(fontSize: 10.5)),
+                                    style: T.cap.copyWith(fontSize: 11.5)),
                               ],
                             ),
                           ),
@@ -155,7 +156,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             child: GlassSelect(
                               label: 'شروع کار',
                               value: clock(_start),
-                              icon: Icons.wb_sunny_outlined,
+                              icon: Hi.sun,
                               onTap: () async {
                                 final t = await pickTimeSheet(context, initial: _start, title: 'ساعت شروع');
                                 if (t != null) setState(() => _start = t);
@@ -167,7 +168,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             child: GlassSelect(
                               label: 'پایان کار',
                               value: clock(_end),
-                              icon: Icons.nightlight_outlined,
+                              icon: Hi.moon,
                               onTap: () async {
                                 final t = await pickTimeSheet(context, initial: _end, title: 'ساعت پایان');
                                 if (t != null) setState(() => _end = t);
@@ -178,13 +179,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       ),
                       if (_error != null) ...[
                         const SizedBox(height: 12),
-                        Text(_error!, style: T.cap.copyWith(color: C.rose, fontSize: 11.5)),
+                        Text(_error!, style: T.cap.copyWith(color: C.rose, fontSize: 12)),
                       ],
                       const SizedBox(height: 20),
                       GlassButton(
                         label: 'ساخت سالن و شروع',
                         loading: _saving,
-                        icon: Icons.arrow_back_rounded,
+                        icon: Hi.chevronForward,
                         onPressed: _saving ? null : _save,
                       ),
                     ],
@@ -230,10 +231,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
               color: C.accent.withValues(alpha: 0.14),
               border: Border.all(color: C.accent.withValues(alpha: 0.25)),
             ),
-            child: Text(n, style: T.cap.copyWith(fontSize: 9.5, color: C.accent)),
+            child: Text(n, style: T.cap.copyWith(fontSize: 10.5, color: C.accent)),
           ),
           const SizedBox(width: 8),
-          Expanded(child: Text(text, style: T.body2.copyWith(fontSize: 12))),
+          Expanded(child: Text(text, style: T.body2.copyWith(fontSize: 12.5))),
         ],
       ),
     );

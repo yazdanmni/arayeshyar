@@ -6,8 +6,8 @@ class C {
   static const bg = Color(0xFF05060D);
   static const bg2 = Color(0xFF0A0B16);
   static const ink = Color(0xFFF3F4FB);
-  static const ink2 = Color(0xFFA6AAC2);
-  static const ink3 = Color(0xFF6E7288);
+  static const ink2 = Color(0xFFB9BDD3);
+  static const ink3 = Color(0xFF8F94AD);
   static const accent = Color(0xFF9E9EFF);
   static const accent2 = Color(0xFF7C7DF7);
   static const accentDeep = Color(0xFF4B44C9);
@@ -28,15 +28,15 @@ class T {
   static const h2 = TextStyle(
       fontFamily: _f, fontSize: 18, fontWeight: FontWeight.w600, color: C.ink, height: 1.4);
   static const h3 = TextStyle(
-      fontFamily: _f, fontSize: 15.5, fontWeight: FontWeight.w600, color: C.ink, height: 1.45);
+      fontFamily: _f, fontSize: 16, fontWeight: FontWeight.w600, color: C.ink, height: 1.45);
   static const body = TextStyle(
-      fontFamily: _f, fontSize: 13.5, fontWeight: FontWeight.w400, color: C.ink, height: 1.6);
+      fontFamily: _f, fontSize: 14, fontWeight: FontWeight.w400, color: C.ink, height: 1.6);
   static const body2 = TextStyle(
-      fontFamily: _f, fontSize: 13, fontWeight: FontWeight.w400, color: C.ink2, height: 1.6);
+      fontFamily: _f, fontSize: 13.5, fontWeight: FontWeight.w400, color: C.ink2, height: 1.6);
   static const cap = TextStyle(
-      fontFamily: _f, fontSize: 11.5, fontWeight: FontWeight.w400, color: C.ink3, height: 1.5);
+      fontFamily: _f, fontSize: 12, fontWeight: FontWeight.w400, color: C.ink3, height: 1.55);
   static const label = TextStyle(
-      fontFamily: _f, fontSize: 11, fontWeight: FontWeight.w500, color: C.ink3, height: 1.4);
+      fontFamily: _f, fontSize: 11.5, fontWeight: FontWeight.w500, color: C.ink3, height: 1.4);
   static const num = TextStyle(
       fontFamily: _f,
       fontSize: 21,

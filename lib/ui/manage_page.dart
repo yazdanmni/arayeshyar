@@ -6,6 +6,7 @@ import '../jalali_utils.dart';
 import 'finance_page.dart';
 import 'gallery_page.dart';
 import 'glass.dart';
+import 'icons.dart';
 import 'login_page.dart';
 import 'nav.dart';
 import 'pickers.dart';
@@ -29,12 +30,12 @@ class ManagePage extends StatelessWidget {
             ScreenHeader(
               title: 'مدیریت سالن',
               subtitle: 'ابزارهای کسب‌وکار شما',
-              trailingIcon: Icons.settings_outlined,
+              trailingIcon: Hi.settings,
               onTrailing: () => Navigator.of(context).push(glassRoute(const SettingsPage())),
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 150),
+                padding: Layout.page(context, bottom: 150),
                 physics: const BouncingScrollPhysics(),
                 children: [
                   Container(
@@ -45,28 +46,12 @@ class ManagePage extends StatelessWidget {
                         end: Alignment.bottomLeft,
                         colors: [Color(0xFF4A44C4), Color(0xFF332A86)],
                       ),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-                      boxShadow: [
-                        BoxShadow(
-                            color: const Color(0xFF4A44C4).withValues(alpha: 0.35),
-                            blurRadius: 28,
-                            offset: const Offset(0, 12)),
-                      ],
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
                     ),
                     padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            color: Colors.white.withValues(alpha: 0.14),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-                          ),
-                          child: const Icon(Icons.content_cut_rounded,
-                              color: Colors.white, size: 22),
-                        ),
+                        const AppLogo(size: 50, radius: 16),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -79,7 +64,7 @@ class ManagePage extends StatelessWidget {
                               const SizedBox(height: 3),
                               Text(
                                 '${salon?.owner ?? ''} • ${clock(salon?.workStart ?? 540)} تا ${clock(salon?.workEnd ?? 1260)}',
-                                style: T.cap.copyWith(fontSize: 10.5, color: Colors.white70),
+                                style: T.cap.copyWith(fontSize: 11.5, color: Colors.white70),
                               ),
                             ],
                           ),
@@ -95,7 +80,7 @@ class ManagePage extends StatelessWidget {
                               color: Colors.white.withValues(alpha: 0.14),
                               border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
                             ),
-                            child: const Icon(Icons.edit_outlined, size: 16, color: Colors.white),
+                            child: const AppIcon(Hi.edit, size: 16, color: Colors.white),
                           ),
                         ),
                       ],
@@ -104,7 +89,7 @@ class ManagePage extends StatelessWidget {
                   const SizedBox(height: 20),
                   const SectionTitle(title: 'ابزارهای سالن'),
                   ToolTile(
-                    icon: Icons.design_services_rounded,
+                    icon: Hi.services,
                     title: 'خدمات و تعرفه‌ها',
                     subtitle: 'تعریف خدمت، قیمت و زمان انجام',
                     color: C.accent,
@@ -113,7 +98,7 @@ class ManagePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 9),
                   ToolTile(
-                    icon: Icons.photo_library_outlined,
+                    icon: Hi.image,
                     title: 'گالری نمونه‌کارها',
                     subtitle: 'دسته‌بندی عکس‌ها و انتشار نمونه‌کار',
                     color: C.violet,
@@ -122,7 +107,7 @@ class ManagePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 9),
                   ToolTile(
-                    icon: Icons.account_balance_wallet_outlined,
+                    icon: Hi.wallet,
                     title: 'مالی و موجودی',
                     subtitle: 'فروش محصولات، تراکنش و هشدار موجودی',
                     color: C.mint,
@@ -131,7 +116,7 @@ class ManagePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 9),
                   ToolTile(
-                    icon: Icons.alarm_rounded,
+                    icon: Hi.alarm,
                     title: 'یادآوری نوبت‌ها',
                     subtitle: 'زمان اعلان و آلارم نوبت‌ها',
                     color: C.amber,
@@ -141,7 +126,7 @@ class ManagePage extends StatelessWidget {
                   const SizedBox(height: 20),
                   const SectionTitle(title: 'حساب و تنظیمات'),
                   ToolTile(
-                    icon: Icons.backup_outlined,
+                    icon: Hi.cloudBackup,
                     title: 'بکاپ و بازیابی',
                     subtitle: store.autoBackup
                         ? 'بکاپ خودکار هر ۳ روز فعال است'
@@ -151,7 +136,7 @@ class ManagePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 9),
                   ToolTile(
-                    icon: Icons.favorite_border_rounded,
+                    icon: Hi.heart,
                     title: 'درباره ما',
                     subtitle: 'اینستاگرام yazdanmni • ساخته شده با عشق',
                     color: C.rose,
@@ -159,7 +144,7 @@ class ManagePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 9),
                   ToolTile(
-                    icon: Icons.logout_rounded,
+                    icon: Hi.logout,
                     title: 'خروج از حساب',
                     subtitle: 'داده‌ها روی گوشی باقی می‌ماند',
                     color: C.ink3,
@@ -185,7 +170,7 @@ class ManagePage extends StatelessWidget {
                   const SizedBox(height: 18),
                   Center(
                     child: Text('آریاشیار • نسخه ۱.۰.۰',
-                        style: T.cap.copyWith(fontSize: 10, color: C.ink3)),
+                        style: T.cap.copyWith(fontSize: 11, color: C.ink3)),
                   ),
                 ],
               ),
@@ -230,7 +215,7 @@ class _SalonEditPageState extends State<SalonEditPage> {
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
+                  padding: Layout.page(context, top: 4),
                   children: [
                     GlassField(label: 'نام سالن', controller: _name),
                     const SizedBox(height: 10),
@@ -272,7 +257,7 @@ class _SalonEditPageState extends State<SalonEditPage> {
                     const SizedBox(height: 18),
                     GlassButton(
                       label: 'ذخیره',
-                      icon: Icons.check_rounded,
+                      icon: Hi.tick,
                       onPressed: () {
                         final s = AppStore.i.salon;
                         if (s == null) return;

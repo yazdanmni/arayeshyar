@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../app_theme.dart';
 import '../data/store.dart';
 import 'glass.dart';
+import 'icons.dart';
 import 'login_page.dart';
 import 'nav.dart';
 import 'onboarding_page.dart';
@@ -121,10 +122,10 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('کاملاً آفلاین • داده‌ها روی گوشی شما',
-                  style: T.cap.copyWith(fontSize: 10.5, color: C.ink3)),
+                  style: T.cap.copyWith(fontSize: 11.5, color: C.ink3)),
               const SizedBox(height: 6),
               Text('ساخته شده با عشق یزدان منوچهری',
-                  style: T.cap.copyWith(fontSize: 10, color: C.ink3.withValues(alpha: 0.7))),
+                  style: T.cap.copyWith(fontSize: 11, color: C.ink3.withValues(alpha: 0.7))),
             ],
           ),
         ),
@@ -138,44 +139,24 @@ class _SplashMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Glass frame around the app logo artwork (no drop shadows).
     return Container(
-      width: 116,
-      height: 116,
+      width: 132,
+      height: 132,
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const LinearGradient(
+        borderRadius: BorderRadius.circular(40),
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF4B44C9), Color(0xFF8B5BD6)],
+          colors: [
+            Colors.white.withValues(alpha: 0.24),
+            Colors.white.withValues(alpha: 0.05),
+          ],
         ),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.35), width: 1.4),
-        boxShadow: [
-          BoxShadow(color: C.accent.withValues(alpha: 0.45), blurRadius: 46, spreadRadius: 2),
-          BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 20, offset: const Offset(0, 12)),
-        ],
+        border: Border.all(color: Colors.white.withValues(alpha: 0.30), width: 1.2),
       ),
-      child: Stack(
-        children: [
-          Positioned(
-            top: 10,
-            left: 22,
-            right: 22,
-            child: Container(
-              height: 1.2,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [
-                  Colors.white.withValues(alpha: 0),
-                  Colors.white.withValues(alpha: 0.75),
-                  Colors.white.withValues(alpha: 0),
-                ]),
-              ),
-            ),
-          ),
-          const Center(
-            child: Icon(Icons.content_cut_rounded, size: 46, color: Colors.white),
-          ),
-        ],
-      ),
+      child: const AppLogo(size: 122, radius: 35),
     );
   }
 }

@@ -4,6 +4,7 @@ import '../app_theme.dart';
 import '../data/store.dart';
 import '../jalali_utils.dart';
 import 'glass.dart';
+import 'icons.dart';
 import 'nav.dart';
 import 'onboarding_page.dart';
 import 'shell.dart';
@@ -74,7 +75,7 @@ class _LoginPageState extends State<LoginPage> {
               color: C.mint.withValues(alpha: 0.16),
               border: Border.all(color: C.mint.withValues(alpha: 0.35)),
             ),
-            child: const Icon(Icons.cloud_done_rounded, color: C.mint, size: 26),
+            child: const AppIcon(Hi.cloudCheck, color: C.mint, size: 26),
           ),
           const SizedBox(height: 12),
           Text('بکاپ پیدا شد و بازیابی شد', style: T.h2, textAlign: TextAlign.center),
@@ -102,7 +103,7 @@ class _LoginPageState extends State<LoginPage> {
         children: [
           Text(label, style: T.cap),
           const Spacer(),
-          Text(value, style: T.body.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600)),
+          Text(value, style: T.body.copyWith(fontSize: 13, fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -115,7 +116,7 @@ class _LoginPageState extends State<LoginPage> {
         child: SafeArea(
           child: LayoutBuilder(builder: (context, constraints) {
             return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 26, 20, 26),
+              padding: Layout.page(context, top: 26, bottom: 26),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight - 52),
                 child: IntrinsicHeight(
@@ -125,31 +126,27 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 18),
                     Center(
                       child: Container(
-                        width: 74,
-                        height: 74,
+                        padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: const LinearGradient(
+                          borderRadius: BorderRadius.circular(28),
+                          gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [Color(0xFF4B44C9), Color(0xFF8B5BD6)],
+                            colors: [
+                              Colors.white.withValues(alpha: 0.24),
+                              Colors.white.withValues(alpha: 0.05),
+                            ],
                           ),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
-                          boxShadow: [
-                            BoxShadow(
-                                color: C.accent.withValues(alpha: 0.35),
-                                blurRadius: 30,
-                                spreadRadius: 1),
-                          ],
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
                         ),
-                        child: const Icon(Icons.content_cut_rounded, color: Colors.white, size: 30),
+                        child: const AppLogo(size: 80, radius: 24),
                       ),
                     ),
                     const SizedBox(height: 18),
                     Text('آریاشیار', textAlign: TextAlign.center, style: T.h1.copyWith(fontSize: 27)),
                     const SizedBox(height: 6),
                     Text('مدیریت سالن، بدون اینترنت',
-                        textAlign: TextAlign.center, style: T.cap.copyWith(fontSize: 12)),
+                        textAlign: TextAlign.center, style: T.cap.copyWith(fontSize: 12.5)),
                     const SizedBox(height: 34),
                     GlassPanel(
                       radius: 26,
@@ -174,16 +171,16 @@ class _LoginPageState extends State<LoginPage> {
                               controller: _email,
                               keyboardType: TextInputType.emailAddress,
                               textAlign: TextAlign.left,
-                              prefix: const Icon(Icons.alternate_email_rounded, size: 17, color: C.ink3),
+                              prefix: const AppIcon(Hi.mail, size: 17, color: C.ink3),
                             ),
                             if (_error != null) ...[
                               const SizedBox(height: 10),
                               Row(
                                 children: [
-                                  const Icon(Icons.info_outline_rounded, size: 15, color: C.rose),
+                                  const AppIcon(Hi.info, size: 15, color: C.rose),
                                   const SizedBox(width: 6),
                                   Text(_error!,
-                                      style: T.cap.copyWith(color: C.rose, fontSize: 11.5)),
+                                      style: T.cap.copyWith(color: C.rose, fontSize: 12)),
                                 ],
                               ),
                             ],
@@ -191,19 +188,19 @@ class _LoginPageState extends State<LoginPage> {
                             GlassButton(
                               label: 'ورود به سالن',
                               loading: _loading,
-                              icon: Icons.login_rounded,
+                              icon: Hi.login,
                               onPressed: _loading ? null : _submit,
                             ),
                             const SizedBox(height: 14),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(Icons.lock_outline_rounded, size: 13, color: C.ink3),
+                                const AppIcon(Hi.lock, size: 13, color: C.ink3),
                                 const SizedBox(width: 6),
                                 Flexible(
                                   child: Text(
                                     'اطلاعات شما فقط روی همین گوشی ذخیره می‌شود',
-                                    style: T.cap.copyWith(fontSize: 10.5),
+                                    style: T.cap.copyWith(fontSize: 11.5),
                                     textAlign: TextAlign.center,
                                   ),
                                 ),
@@ -219,10 +216,10 @@ class _LoginPageState extends State<LoginPage> {
                       child: Column(
                         children: [
                           Text('ورود فقط یک‌بار انجام می‌شود و نشست شما ذخیره می‌ماند',
-                              style: T.cap.copyWith(fontSize: 10.5), textAlign: TextAlign.center),
+                              style: T.cap.copyWith(fontSize: 11.5), textAlign: TextAlign.center),
                           const SizedBox(height: 8),
                           Text('نسخه ۱.۰.۰',
-                              style: T.cap.copyWith(fontSize: 10, color: C.ink3.withValues(alpha: 0.7))),
+                              style: T.cap.copyWith(fontSize: 11, color: C.ink3.withValues(alpha: 0.7))),
                         ],
                       ),
                     ),

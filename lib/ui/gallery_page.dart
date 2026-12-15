@@ -8,6 +8,7 @@ import '../data/models.dart';
 import '../data/store.dart';
 import '../jalali_utils.dart';
 import 'glass.dart';
+import 'icons.dart';
 import 'nav.dart';
 import 'pickers.dart';
 
@@ -39,13 +40,13 @@ class _GalleryPageState extends State<GalleryPage> {
                     title: 'گالری نمونه‌کارها',
                     subtitle: 'بهترین کارهای سالن',
                     onBack: () => Navigator.pop(context),
-                    trailingIcon: Icons.add_photo_alternate_outlined,
+                    trailingIcon: Hi.imageAdd,
                     onTrailing: () =>
                         Navigator.of(context).push(glassRoute(const GalleryAddPage())),
                   ),
                   Expanded(
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
+                      padding: Layout.page(context),
                       physics: const BouncingScrollPhysics(),
                       children: [
                         Row(
@@ -81,7 +82,7 @@ class _GalleryPageState extends State<GalleryPage> {
                         const SizedBox(height: 14),
                         if (list.isEmpty)
                           EmptyState(
-                            icon: Icons.photo_library_outlined,
+                            icon: Hi.image,
                             title: 'گالری خالی است',
                             subtitle:
                                 'از نمونه‌کارهای خود عکس بگیرید و با دسته‌بندی ذخیره کنید.',
@@ -141,7 +142,7 @@ class _GalleryPageState extends State<GalleryPage> {
           ),
           if (g.note.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(g.note, style: T.body2.copyWith(fontSize: 12), textAlign: TextAlign.center),
+            Text(g.note, style: T.body2.copyWith(fontSize: 12.5), textAlign: TextAlign.center),
           ],
           const SizedBox(height: 16),
           GlassButton(
@@ -193,7 +194,7 @@ class _GalleryCard extends StatelessWidget {
                   ? Image.file(file, fit: BoxFit.cover, width: double.infinity)
                   : Container(
                       color: Colors.white.withValues(alpha: 0.05),
-                      child: const Icon(Icons.image_not_supported_outlined, color: C.ink3),
+                      child: const AppIcon(Hi.imageOff, color: C.ink3),
                     ),
             ),
           ),
@@ -206,13 +207,13 @@ class _GalleryCard extends StatelessWidget {
                 Text(item.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: T.h3.copyWith(fontSize: 12)),
+                    style: T.h3.copyWith(fontSize: 12.5)),
                 const SizedBox(height: 2),
                 Text(
                   '${item.category}${item.createdAt == null ? '' : ' • ${jDate(item.createdAt!)}'}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: T.cap.copyWith(fontSize: 9.5),
+                  style: T.cap.copyWith(fontSize: 10.5),
                 ),
               ],
             ),
@@ -295,7 +296,7 @@ class _GalleryAddPageState extends State<GalleryAddPage> {
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
+                  padding: Layout.page(context, top: 4),
                   children: [
                     GlassPanel(
                       radius: 24,
@@ -328,14 +329,14 @@ class _GalleryAddPageState extends State<GalleryAddPage> {
                                             border: Border.all(
                                                 color: C.accent.withValues(alpha: 0.26)),
                                           ),
-                                          child: const Icon(Icons.add_photo_alternate_outlined,
+                                          child: const AppIcon(Hi.imageAdd,
                                               color: C.accent, size: 24),
                                         ),
                                         const SizedBox(height: 10),
                                         Text('تصویر نمونه‌کار را اضافه کنید', style: T.h3),
                                         const SizedBox(height: 4),
                                         Text('یک عکس روشن و واضح از نتیجه کار انتخاب کنید',
-                                            style: T.cap.copyWith(fontSize: 10.5),
+                                            style: T.cap.copyWith(fontSize: 11.5),
                                             textAlign: TextAlign.center),
                                       ],
                                     )
@@ -349,7 +350,7 @@ class _GalleryAddPageState extends State<GalleryAddPage> {
                           const SizedBox(height: 10),
                           GlassChip(
                             label: _path.isEmpty ? 'انتخاب از گالری گوشی' : 'تغییر تصویر',
-                            icon: Icons.photo_library_outlined,
+                            icon: Hi.image,
                             onTap: _pick,
                           ),
                         ],
@@ -361,7 +362,7 @@ class _GalleryAddPageState extends State<GalleryAddPage> {
                     GlassSelect(
                       label: 'دسته‌بندی',
                       value: _category,
-                      icon: Icons.sell_outlined,
+                      icon: Hi.tag,
                       onTap: () async {
                         final v = await pickOptionSheet<String>(
                           context,
@@ -383,12 +384,12 @@ class _GalleryAddPageState extends State<GalleryAddPage> {
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 10),
-                      Text(_error!, style: T.cap.copyWith(color: C.rose, fontSize: 11.5)),
+                      Text(_error!, style: T.cap.copyWith(color: C.rose, fontSize: 12)),
                     ],
                     const SizedBox(height: 18),
                     GlassButton(
                       label: 'انتشار نمونه‌کار',
-                      icon: Icons.upload_rounded,
+                      icon: Hi.upload,
                       onPressed: _save,
                     ),
                   ],

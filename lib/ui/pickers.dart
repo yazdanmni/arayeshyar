@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_theme.dart';
 import '../jalali_utils.dart';
 import 'glass.dart';
+import 'icons.dart';
 
 /// ---- Time picker --------------------------------------------------------
 Future<int?> pickTimeSheet(
@@ -179,7 +180,7 @@ Future<DateTime?> pickJalaliDate(
             Row(
               children: [
                 GlassIconButton(
-                  icon: Icons.chevron_right_rounded,
+                  icon: Hi.chevronBack,
                   size: 36,
                   onTap: () => shift(-1),
                 ),
@@ -191,7 +192,7 @@ Future<DateTime?> pickJalaliDate(
                   ),
                 ),
                 GlassIconButton(
-                  icon: Icons.chevron_left_rounded,
+                  icon: Hi.chevronForward,
                   size: 36,
                   onTap: () => shift(1),
                 ),
@@ -202,7 +203,7 @@ Future<DateTime?> pickJalaliDate(
               children: jWeekDaysShort
                   .map((d) => Expanded(
                         child: Center(
-                          child: Text(d, style: T.cap.copyWith(fontSize: 10.5)),
+                          child: Text(d, style: T.cap.copyWith(fontSize: 11.5)),
                         ),
                       ))
                   .toList(),
@@ -240,7 +241,7 @@ Future<DateTime?> pickJalaliDate(
                           child: Text(
                             fa(day.toString()),
                             style: T.body.copyWith(
-                              fontSize: 13,
+                              fontSize: 13.5,
                               fontWeight: isSel ? FontWeight.w700 : FontWeight.w400,
                               color: isSel ? Colors.white : C.ink,
                             ),
@@ -312,7 +313,7 @@ Future<V?> pickOptionSheet<V>(
                             ),
                           ),
                           if (isSel)
-                            const Icon(Icons.check_circle_rounded, color: C.accent, size: 19),
+                            const AppIcon(Hi.checkCircle, color: C.accent, size: 19),
                         ],
                       ),
                     ),
@@ -350,7 +351,7 @@ Future<bool> confirmSheet(
             color: (danger ? C.rose : C.accent).withValues(alpha: 0.16),
             border: Border.all(color: (danger ? C.rose : C.accent).withValues(alpha: 0.3)),
           ),
-          child: Icon(danger ? Icons.delete_outline_rounded : Icons.help_outline_rounded,
+          child: AppIcon(danger ? Hi.delete : Hi.help,
               color: danger ? C.rose : C.accent),
         ),
         const SizedBox(height: 12),

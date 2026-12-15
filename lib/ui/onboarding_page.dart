@@ -65,7 +65,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       body: LiquidBackground(
         child: SafeArea(
           child: SingleChildScrollView(
-            padding: Layout.page(context, top: 18),
+            padding: Layout.page(context, top: 16, bottom: 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -94,7 +94,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 18),
                 GlassPanel(
                   radius: 26,
                   blur: 24,
@@ -106,15 +106,15 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       Row(
                         children: [
                           Container(
-                            width: 40,
-                            height: 40,
+                            width: 38,
+                            height: 38,
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(13),
                               gradient: const LinearGradient(
                                   colors: [Color(0xFF5B58C8), Color(0xFF423CA8)]),
                               border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
                             ),
-                            child: const AppIcon(Hi.store, color: Colors.white, size: 20),
+                            child: const AppIcon(Hi.store, color: Colors.white, size: 18),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -191,51 +191,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
-                GlassPanel(
-                  radius: 20,
-                  blur: 16,
-                  tint: 0.04,
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text('بعد از ساخت سالن می‌توانید:', style: T.h3),
-                      const SizedBox(height: 10),
-                      _step('۱', 'خدمات و تعرفه‌ها را تعریف کنید'),
-                      _step('۲', 'مشتریان را ثبت کنید'),
-                      _step('۳', 'نوبت بگیرید و تداخل‌ها را بررسی کنید'),
-                      _step('۴', 'یادآوری و بکاپ خودکار را روشن نگه دارید'),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _step(String n, String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          Container(
-            width: 20,
-            height: 20,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: C.accent.withValues(alpha: 0.14),
-              border: Border.all(color: C.accent.withValues(alpha: 0.25)),
-            ),
-            child: Text(n, style: T.cap.copyWith(fontSize: 10.5, color: C.accent)),
-          ),
-          const SizedBox(width: 8),
-          Expanded(child: Text(text, style: T.body2.copyWith(fontSize: 12.5))),
-        ],
       ),
     );
   }

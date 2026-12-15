@@ -203,7 +203,7 @@ class Notifier {
     try {
       await _plugin.show(
         id: 999999,
-        title: 'آریاشیار',
+        title: 'آرایش یار',
         body: 'اعلان‌ها فعال است؛ یادآوری نوبت‌ها به موقع ارسال می‌شود.',
         notificationDetails: _details,
       );

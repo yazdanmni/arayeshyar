@@ -16,9 +16,11 @@ import 'settings_page.dart';
 import 'widgets.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key, this.onGoTab});
+  const HomePage({super.key, this.onGoTab, this.bellKey, this.heroKey});
 
   final ValueChanged<int>? onGoTab;
+  final GlobalKey? bellKey;
+  final GlobalKey? heroKey;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +40,7 @@ class HomePage extends StatelessWidget {
             Row(
               children: [
                 GlassIconButton(
+                  key: bellKey,
                   icon: Hi.bell,
                   size: 42,
                   onTap: () => Navigator.of(context).push(glassRoute(const RemindersPage())),
@@ -51,14 +54,14 @@ class HomePage extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('آریاشیار', style: T.h1.copyWith(fontSize: 21)),
+                    Text('آرایش یار', style: T.h1.copyWith(fontSize: 21)),
                     const SizedBox(height: 2),
                     Text(jDateFull(now), style: T.cap.copyWith(fontSize: 11.5)),
                   ],
                 ),
               ],
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 20),
             Row(
               children: [
                 GlassChip(
@@ -68,13 +71,21 @@ class HomePage extends StatelessWidget {
                   icon: Hi.sun,
                   onTap: () => onGoTab?.call(1),
                 ),
-                const Spacer(),
-                Text('${greeting(now)}، ${salon?.owner.split(' ').first ?? 'دوست عزیز'}!',
-                    style: T.h1.copyWith(fontSize: 24)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    '${greeting(now)}، ${salon?.owner.split(' ').first ?? 'دوست عزیز'}!',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
+                    style: T.h1.copyWith(fontSize: 22),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             _HeroCard(
+              key: heroKey,
               income: store.monthIncome,
               growth: store.growth,
               month: jMonthTitle(now),
@@ -110,12 +121,12 @@ class HomePage extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             GlassPanel(
               radius: 24,
               blur: 22,
               tint: 0.05,
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
               child: Column(
                 children: [
                   Row(
@@ -175,7 +186,7 @@ class HomePage extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const AppIcon(Hi.chevronForward, size: 18, color: C.ink3),
+                    const AppIcon(Hi.chevronForward, size: 17, color: C.ink3),
                   ],
                 ),
               ),
@@ -205,30 +216,6 @@ class HomePage extends StatelessWidget {
                       ),
                     ),
                   )),
-            const SizedBox(height: 8),
-            if (todayAppts.isEmpty)
-              GlassPanel(
-                radius: 20,
-                blur: 16,
-                tint: 0.04,
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  children: [
-                    const IconBadge(icon: Hi.calendarToday, color: C.blue),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text('امروز نوبتی ندارید', style: T.h3.copyWith(fontSize: 13.5)),
-                          Text('می‌توانید از دکمه + نوبت جدید ثبت کنید',
-                              style: T.cap.copyWith(fontSize: 11.5)),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
           ],
         );
       },
@@ -255,15 +242,16 @@ class HomePage extends StatelessWidget {
   Widget _miniStat(String label, String value) {
     return Column(
       children: [
-        Text(value, style: T.body.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700)),
-        Text(label, style: T.cap.copyWith(fontSize: 10.5)),
+        Text(value, style: T.body.copyWith(fontSize: 14, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 1),
+        Text(label, style: T.cap.copyWith(fontSize: 11)),
       ],
     );
   }
 }
 
 class _HeroCard extends StatelessWidget {
-  const _HeroCard({required this.income, required this.growth, required this.month});
+  const _HeroCard({super.key, required this.income, required this.growth, required this.month});
 
   final int income;
   final double growth;
@@ -303,7 +291,7 @@ class _HeroCard extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            const AppIcon(Hi.sparkles, size: 10, color: Colors.white70),
+                            const AppIcon(Hi.sparkles, size: 11, color: Colors.white70),
                             const SizedBox(width: 4),
                             Text(month, style: T.cap.copyWith(fontSize: 10.5, color: Colors.white70)),
                           ],
@@ -348,7 +336,7 @@ class _HeroCard extends StatelessWidget {
                         child: Row(
                           children: [
                             AppIcon(positive ? Hi.arrowUp : Hi.arrowDown,
-                                size: 10, color: positive ? C.mint : C.rose),
+                                size: 11, color: positive ? C.mint : C.rose),
                             const SizedBox(width: 2),
                             Text('${fa(growth.abs().toStringAsFixed(0))}٪',
                                 style: T.cap.copyWith(
@@ -527,7 +515,7 @@ class _ChartPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: fa(data[i].day.toString()),
-          style: T.cap.copyWith(fontSize: 8.5, color: C.ink3),
+          style: T.cap.copyWith(fontSize: 9.5, color: C.ink3),
         ),
         textDirection: TextDirection.rtl,
       )..layout();

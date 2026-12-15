@@ -1,5 +1,5 @@
 name: arayeshyar
-description: "آریاشیار — دستیار آفلاین سالن آرایش و زیبایی"
+description: "آرایش یار — دستیار آفلاین سالن آرایش و زیبایی"
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -19,7 +19,6 @@ dependencies:
   path_provider: ^2.1.6
   image_picker: ^1.2.4
   url_launcher: ^6.3.3
-  hugeicons: 4.5.0
 
 dev_dependencies:
   flutter_test:

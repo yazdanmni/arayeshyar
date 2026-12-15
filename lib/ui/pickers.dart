@@ -313,7 +313,7 @@ Future<V?> pickOptionSheet<V>(
                             ),
                           ),
                           if (isSel)
-                            const AppIcon(Hi.checkCircle, color: C.accent, size: 19),
+                            const AppIcon(Hi.checkCircle, color: C.accent, size: 18),
                         ],
                       ),
                     ),

@@ -87,12 +87,12 @@ class _CustomersPageState extends State<CustomersPage> {
                     hint: 'جستجو با نام یا شماره تماس',
                     controller: _search,
                     onChanged: (_) => setState(() {}),
-                    prefix: const AppIcon(Hi.search, size: 18, color: C.ink3),
+                    prefix: const AppIcon(Hi.search, size: 16, color: C.ink3),
                     suffix: _search.text.isEmpty
                         ? null
                         : GestureDetector(
                             onTap: () => setState(_search.clear),
-                            child: const AppIcon(Hi.close, size: 16, color: C.ink3),
+                            child: const AppIcon(Hi.close, size: 15, color: C.ink3),
                           ),
                   ),
                   const SizedBox(height: 12),
@@ -196,11 +196,11 @@ class _CustomerCard extends StatelessWidget {
               StatusPill(label: customer.tag, color: tagColor),
               const SizedBox(height: 4),
               Text('${fa(visits.toString())} مراجعه',
-                  style: T.cap.copyWith(fontSize: 10.5), textAlign: TextAlign.left),
+                  style: T.cap.copyWith(fontSize: 11), textAlign: TextAlign.left),
             ],
           ),
           const SizedBox(width: 4),
-          const AppIcon(Hi.chevronForward, size: 17, color: C.ink3),
+          const AppIcon(Hi.chevronForward, size: 16, color: C.ink3),
         ],
       ),
     );

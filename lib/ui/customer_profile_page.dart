@@ -303,7 +303,7 @@ class _HistoryTile extends StatelessWidget {
               StatusPill(label: appt.status.label, color: appt.status.color),
               const SizedBox(height: 4),
               Text(appt.price == 0 ? '—' : money(appt.price),
-                  style: T.cap.copyWith(fontSize: 10.5), textAlign: TextAlign.left),
+                  style: T.cap.copyWith(fontSize: 11), textAlign: TextAlign.left),
             ],
           ),
         ],

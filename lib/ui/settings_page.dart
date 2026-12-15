@@ -10,6 +10,7 @@ import 'login_page.dart';
 import 'nav.dart';
 import 'pickers.dart';
 import 'reminders_page.dart';
+import 'tutorial.dart';
 import 'widgets.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -115,7 +116,7 @@ class SettingsPage extends StatelessWidget {
                                     ),
                                     const Spacer(),
                                     const AppIcon(Hi.cloudCheck,
-                                        size: 15, color: C.mint),
+                                        size: 16, color: C.mint),
                                   ],
                                 ),
                               ),
@@ -140,7 +141,7 @@ class SettingsPage extends StatelessWidget {
                           children: [
                             Expanded(
                               child: GlassButton(
-                                label: 'بازیابی آخرین بکاپ',
+                                label: 'بازیابی بکاپ',
                                 primary: false,
                                 height: 46,
                                 icon: Hi.restore,
@@ -222,16 +223,40 @@ class SettingsPage extends StatelessWidget {
                                                     },
                                                     child: Row(
                                                       children: [
-                                                        Text('${b.sizeKb} KB',
-                                                            style: T.cap.copyWith(fontSize: 10.5)),
-                                                        const Spacer(),
-                                                        Text(jDateFull(b.at),
-                                                            style: T.body.copyWith(
-                                                                fontSize: 12.5,
-                                                                fontWeight: FontWeight.w600)),
+                                                        Container(
+                                                          padding: const EdgeInsets.symmetric(
+                                                              horizontal: 8, vertical: 3),
+                                                          decoration: BoxDecoration(
+                                                            color: Colors.white.withValues(alpha: 0.06),
+                                                            borderRadius: BorderRadius.circular(100),
+                                                          ),
+                                                          child: Text('${fa(b.sizeKb.toString())} کیلوبایت',
+                                                              style: T.cap.copyWith(fontSize: 11)),
+                                                        ),
+                                                        const SizedBox(width: 10),
+                                                        Expanded(
+                                                          child: Column(
+                                                            crossAxisAlignment: CrossAxisAlignment.end,
+                                                            children: [
+                                                              Text(jDateFull(b.at),
+                                                                  maxLines: 1,
+                                                                  overflow: TextOverflow.ellipsis,
+                                                                  style: T.body.copyWith(
+                                                                      fontSize: 13,
+                                                                      fontWeight: FontWeight.w600)),
+                                                              const SizedBox(height: 2),
+                                                              Text(
+                                                                '${fa(b.customers.toString())} مشتری • ${fa(b.appts.toString())} نوبت • ${fa(b.services.toString())} خدمت',
+                                                                maxLines: 1,
+                                                                overflow: TextOverflow.ellipsis,
+                                                                style: T.cap.copyWith(fontSize: 11),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
                                                         const SizedBox(width: 8),
                                                         const AppIcon(Hi.restore,
-                                                            size: 15, color: C.accent),
+                                                            size: 16, color: C.accent),
                                                       ],
                                                     ),
                                                   ),
@@ -259,11 +284,22 @@ class SettingsPage extends StatelessWidget {
                               Navigator.of(context).push(glassRoute(const RemindersPage())),
                         ),
                         const SizedBox(height: 18),
-                        const SectionTitle(title: 'درباره'),
+                        const SectionTitle(title: 'راهنما و درباره'),
+                        ToolTile(
+                          icon: Hi.help,
+                          title: 'آموزش مرحله‌به‌مرحله',
+                          subtitle: 'آشنایی با بخش‌های مختلف اپ',
+                          color: C.accent,
+                          onTap: () {
+                            Navigator.of(context).pop();
+                            TutorialRequest.start();
+                          },
+                        ),
+                        const SizedBox(height: 10),
                         ToolTile(
                           icon: Hi.heart,
-                          title: 'درباره آریاشیار',
-                          subtitle: 'اینستاگرام yazdanmni • ساخته شده با عشق یزدان منوچهری',
+                          title: 'درباره آرایش یار',
+                          subtitle: 'اینستاگرام yazdanmni • ساخته شده با عشق',
                           color: C.rose,
                           onTap: () => Navigator.of(context).push(glassRoute(const AboutPage())),
                         ),
@@ -294,7 +330,7 @@ class SettingsPage extends StatelessWidget {
                         ),
                         const SizedBox(height: 20),
                         Center(
-                          child: Text('آریاشیار • نسخه ۱.۰.۰ • کاملاً آفلاین',
+                          child: Text('آرایش یار • نسخه ۱.۰.۰ • کاملاً آفلاین',
                               style: T.cap.copyWith(fontSize: 11, color: C.ink3)),
                         ),
                       ],
@@ -334,7 +370,7 @@ class AboutPage extends StatelessWidget {
             children: [
               ScreenHeader(
                 title: 'درباره ما',
-                subtitle: 'آریاشیار، دستیار سالن زیبایی',
+                subtitle: 'آرایش یار، دستیار سالن زیبایی',
                 onBack: () => Navigator.pop(context),
               ),
               Expanded(
@@ -361,7 +397,7 @@ class AboutPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text('آریاشیار', textAlign: TextAlign.center, style: T.h1),
+                    Text('آرایش یار', textAlign: TextAlign.center, style: T.h1),
                     const SizedBox(height: 4),
                     Text('نسخه ۱.۰.۰ • کاملاً آفلاین',
                         textAlign: TextAlign.center, style: T.cap),
@@ -374,10 +410,10 @@ class AboutPage extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text('آریاشیار چه می‌کند؟', style: T.h3),
+                          Text('آرایش یار چه می‌کند؟', style: T.h3),
                           const SizedBox(height: 8),
                           Text(
-                            'آریاشیار یک دستیار کامل و آفلاین برای سالن‌های زیبایی است: مدیریت خدمات و تعرفه‌ها، دفتر مشتریان، تقویم نوبت‌ها با بررسی تداخل، یادآوری با آلارم، مالی و موجودی، گالری نمونه‌کار و بکاپ خودکار. همه داده‌ها روی گوشی خود شما ذخیره می‌شوند و اپ بدون اینترنت کار می‌کند.',
+                            'آرایش یار یک دستیار کامل و آفلاین برای سالن‌های زیبایی است: مدیریت خدمات و تعرفه‌ها، دفتر مشتریان، تقویم نوبت‌ها با بررسی تداخل، یادآوری با آلارم، مالی و موجودی، گالری نمونه‌کار و بکاپ خودکار. همه داده‌ها روی گوشی خود شما ذخیره می‌شوند و اپ بدون اینترنت کار می‌کند.',
                             style: T.body2.copyWith(fontSize: 12.5, height: 2),
                             textAlign: TextAlign.right,
                           ),
@@ -415,7 +451,7 @@ class AboutPage extends StatelessWidget {
                               ),
                             ),
                             child: const AppIcon(Hi.instagram,
-                                color: Colors.white, size: 23),
+                                color: Colors.white, size: 21),
                           ),
                           const SizedBox(width: 12),
                           Expanded(

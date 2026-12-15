@@ -67,7 +67,7 @@ class FinancePage extends StatelessWidget {
                                     ),
                                     child: Text(jMonthTitle(DateTime.now()),
                                         style: T.cap.copyWith(
-                                            fontSize: 10.5, color: Colors.white70)),
+                                            fontSize: 11, color: Colors.white70)),
                                   ),
                                   const Spacer(),
                                   Text('سود خالص ماه',
@@ -87,9 +87,14 @@ class FinancePage extends StatelessWidget {
                                             fontSize: 11, color: Colors.white70)),
                                   ),
                                   const SizedBox(width: 5),
-                                  Text(money(store.monthProfit),
-                                      style: T.display.copyWith(
-                                          fontSize: 27, color: Colors.white, height: 1.1)),
+                                  Flexible(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(money(store.monthProfit),
+                                          style: T.display.copyWith(
+                                              fontSize: 27, color: Colors.white, height: 1.1)),
+                                    ),
+                                  ),
                                 ],
                               ),
                               const SizedBox(height: 12),

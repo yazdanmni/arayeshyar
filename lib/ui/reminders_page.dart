@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_theme.dart';
+import '../data/models.dart';
 import '../data/store.dart';
 import '../jalali_utils.dart';
 import '../notifications.dart';
@@ -9,6 +10,7 @@ import 'appointment_form_page.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'nav.dart';
+import 'skeleton.dart';
 import 'widgets.dart';
 
 class RemindersPage extends StatelessWidget {
@@ -70,7 +72,7 @@ class RemindersPage extends StatelessWidget {
                               const IconBadge(
                                   icon: Hi.notificationActive,
                                   color: C.amber,
-                                  size: 38),
+                                  size: 36),
                             ],
                           ),
                         ),
@@ -141,7 +143,7 @@ class RemindersPage extends StatelessWidget {
                               : null,
                           child: Row(
                             children: [
-                              const IconBadge(icon: Hi.sound, color: C.violet, size: 40),
+                              const IconBadge(icon: Hi.sound, color: C.violet, size: 38),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Column(
@@ -169,7 +171,7 @@ class RemindersPage extends StatelessWidget {
                               ),
                               if (DeviceRingtones.supported) ...[
                                 const SizedBox(width: 6),
-                                const AppIcon(Hi.chevronForward, size: 18, color: C.ink3),
+                                const AppIcon(Hi.chevronForward, size: 17, color: C.ink3),
                               ],
                             ],
                           ),
@@ -226,11 +228,16 @@ class RemindersPage extends StatelessWidget {
                                         ),
                                       ),
                                       const SizedBox(width: 6),
-                                      StatusPill(
-                                        label: a.reminder
-                                            ? '${fa(a.reminderMin.toString())} دقیقه'
-                                            : 'خاموش',
-                                        color: a.reminder ? C.mint : C.ink3,
+                                      GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () => _editAlarmSheet(context, a),
+                                        child: StatusPill(
+                                          icon: Hi.edit,
+                                          label: a.reminder
+                                              ? '${fa(a.reminderMin.toString())} دقیقه'
+                                              : 'خاموش',
+                                          color: a.reminder ? C.mint : C.ink3,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -273,6 +280,148 @@ class RemindersPage extends StatelessWidget {
     await showGlassSheet<void>(
       context: context,
       builder: (ctx) => _RingtoneSheet(store: store),
+    );
+  }
+
+  Future<void> _editAlarmSheet(BuildContext context, Appt a) async {
+    final store = AppStore.i;
+    await showGlassSheet<void>(
+      context: context,
+      builder: (ctx) => _AlarmEditSheet(
+        store: store,
+        appt: a,
+        onEditFull: () {
+          Navigator.pop(ctx);
+          Navigator.of(context).push(glassRoute(AppointmentFormPage(appointment: a)));
+        },
+      ),
+    );
+  }
+}
+
+/// Quick editor for a single appointment alarm: on/off + reminder time.
+class _AlarmEditSheet extends StatefulWidget {
+  const _AlarmEditSheet({
+    required this.store,
+    required this.appt,
+    required this.onEditFull,
+  });
+
+  final AppStore store;
+  final Appt appt;
+  final VoidCallback onEditFull;
+
+  @override
+  State<_AlarmEditSheet> createState() => _AlarmEditSheetState();
+}
+
+class _AlarmEditSheetState extends State<_AlarmEditSheet> {
+  static const _options = [10, 30, 60, 120, 180];
+
+  late bool _enabled = widget.appt.reminder;
+  late int _minutes = widget.appt.reminderMin;
+
+  void _save() {
+    final a = widget.appt
+      ..reminder = _enabled
+      ..reminderMin = _minutes;
+    widget.store.updateAppt(a);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    Navigator.pop(context);
+    messenger?.clearSnackBars();
+    messenger?.showSnackBar(SnackBar(
+      content: Text(
+        _enabled
+            ? 'آلارم ${a.customerName} روی ${fa(_minutes.toString())} دقیقه قبل تنظیم شد'
+            : 'آلارم ${a.customerName} خاموش شد',
+        style: T.body.copyWith(fontSize: 13.5),
+      ),
+      duration: const Duration(seconds: 2),
+      margin: const EdgeInsets.all(16),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.appt;
+    final options = (<int>{..._options, _minutes}.toList()..sort());
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('ویرایش آلارم', style: T.h2, textAlign: TextAlign.center),
+        const SizedBox(height: 4),
+        Text(
+          '${a.customerName} • ${jDate(a.dateTime)} • ${clock(a.start)}',
+          style: T.cap,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 14),
+        GlassPanel(
+          radius: 18,
+          blur: 14,
+          tint: 0.05,
+          borderOpacity: 0.14,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            children: [
+              Switch.adaptive(
+                value: _enabled,
+                activeTrackColor: C.accent.withValues(alpha: 0.6),
+                activeThumbColor: Colors.white,
+                onChanged: (v) => setState(() => _enabled = v),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text('یادآوری این نوبت', style: T.h3.copyWith(fontSize: 14)),
+                    Text(
+                      _enabled
+                          ? '${fa(_minutes.toString())} دقیقه قبل از شروع نوبت'
+                          : 'آلارم خاموش است',
+                      style: T.cap.copyWith(fontSize: 11.5),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (_enabled) ...[
+          const SizedBox(height: 12),
+          Text('چه زمانی آلارم زده شود؟', style: T.cap.copyWith(fontSize: 12)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.end,
+            children: options
+                .map((m) => GlassChip(
+                      label: '${fa(m.toString())} دقیقه قبل',
+                      selected: _minutes == m,
+                      onTap: () => setState(() => _minutes = m),
+                    ))
+                .toList(),
+          ),
+        ],
+        const SizedBox(height: 16),
+        GlassButton(
+          label: 'ذخیره آلارم',
+          icon: Hi.tick,
+          height: 48,
+          onPressed: _save,
+        ),
+        const SizedBox(height: 6),
+        TextButton(
+          onPressed: widget.onEditFull,
+          child: Text('ویرایش کامل نوبت',
+              style: T.body2.copyWith(fontSize: 13, color: C.accent)),
+        ),
+      ],
     );
   }
 }
@@ -353,14 +502,7 @@ class _RingtoneSheetState extends State<_RingtoneSheet> {
         ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxH),
           child: _items == null
-              ? const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 26),
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: C.accent),
-                  ),
-                )
+              ? const SkeletonRows(count: 3, height: 54)
               : ListView(
                   shrinkWrap: true,
                   padding: EdgeInsets.zero,

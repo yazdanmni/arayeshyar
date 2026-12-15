@@ -31,7 +31,7 @@ class ArayeshyarApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'آریاشیار',
+      title: 'آرایش یار',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       locale: const Locale('fa', 'IR'),

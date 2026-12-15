@@ -80,7 +80,7 @@ class ManagePage extends StatelessWidget {
                               color: Colors.white.withValues(alpha: 0.14),
                               border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
                             ),
-                            child: const AppIcon(Hi.edit, size: 16, color: Colors.white),
+                            child: const AppIcon(Hi.edit, size: 15, color: Colors.white),
                           ),
                         ),
                       ],
@@ -91,7 +91,7 @@ class ManagePage extends StatelessWidget {
                   ToolTile(
                     icon: Hi.services,
                     title: 'خدمات و تعرفه‌ها',
-                    subtitle: 'تعریف خدمت، قیمت و زمان انجام',
+                    subtitle: 'قیمت و مدت زمان خدمات',
                     color: C.accent,
                     trailingText: '${fa(store.services.length.toString())} خدمت',
                     onTap: () => Navigator.of(context).push(glassRoute(const ServicesPage())),
@@ -100,7 +100,7 @@ class ManagePage extends StatelessWidget {
                   ToolTile(
                     icon: Hi.image,
                     title: 'گالری نمونه‌کارها',
-                    subtitle: 'دسته‌بندی عکس‌ها و انتشار نمونه‌کار',
+                    subtitle: 'نمونه‌کارهای سالن',
                     color: C.violet,
                     trailingText: '${fa(store.gallery.length.toString())} نمونه',
                     onTap: () => Navigator.of(context).push(glassRoute(const GalleryPage())),
@@ -109,7 +109,7 @@ class ManagePage extends StatelessWidget {
                   ToolTile(
                     icon: Hi.wallet,
                     title: 'مالی و موجودی',
-                    subtitle: 'فروش محصولات، تراکنش و هشدار موجودی',
+                    subtitle: 'تراکنش، فروش و انبار',
                     color: C.mint,
                     trailingText: store.lowStockCount > 0 ? 'هشدار' : null,
                     onTap: () => Navigator.of(context).push(glassRoute(const FinancePage())),
@@ -118,7 +118,7 @@ class ManagePage extends StatelessWidget {
                   ToolTile(
                     icon: Hi.alarm,
                     title: 'یادآوری نوبت‌ها',
-                    subtitle: 'زمان اعلان و آلارم نوبت‌ها',
+                    subtitle: 'زمان و صدای آلارم‌ها',
                     color: C.amber,
                     trailingText: '${fa(store.defaultReminder.toString())} دقیقه',
                     onTap: () => Navigator.of(context).push(glassRoute(const RemindersPage())),
@@ -138,7 +138,7 @@ class ManagePage extends StatelessWidget {
                   ToolTile(
                     icon: Hi.heart,
                     title: 'درباره ما',
-                    subtitle: 'اینستاگرام yazdanmni • ساخته شده با عشق',
+                    subtitle: 'اینستاگرام yazdanmni',
                     color: C.rose,
                     onTap: () => Navigator.of(context).push(glassRoute(const AboutPage())),
                   ),
@@ -169,7 +169,7 @@ class ManagePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 18),
                   Center(
-                    child: Text('آریاشیار • نسخه ۱.۰.۰',
+                    child: Text('آرایش یار • نسخه ۱.۰.۰',
                         style: T.cap.copyWith(fontSize: 11, color: C.ink3)),
                   ),
                 ],

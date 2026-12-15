@@ -1,19 +1,23 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
 import '../app_theme.dart';
+import '../data/store.dart';
 import 'appointment_form_page.dart';
 import 'appointments_page.dart';
 import 'customer_form_page.dart';
 import 'customers_page.dart';
 import 'glass.dart';
-import 'icons.dart';
 import 'home_page.dart';
+import 'icons.dart';
 import 'manage_page.dart';
 import 'nav.dart';
 import 'services_page.dart';
+import 'skeleton.dart';
+import 'tutorial.dart';
 
 class Shell extends StatefulWidget {
   const Shell({super.key});
@@ -25,12 +29,110 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   int _tab = 0;
 
+  /// Brief skeleton phase while the first frame warms up (store, fonts, blur).
+  bool _ready = false;
+  Timer? _skeletonTimer;
+
+  bool _tutorialRunning = false;
+
+  final GlobalKey _heroKey = GlobalKey();
+  final GlobalKey _bellKey = GlobalKey();
+  final GlobalKey _orbKey = GlobalKey();
+  final List<GlobalKey> _navKeys = List.generate(4, (_) => GlobalKey());
+
   void _go(int i) => setState(() => _tab = i);
+
+  @override
+  void initState() {
+    super.initState();
+    _skeletonTimer = Timer(const Duration(milliseconds: 450), () {
+      if (!mounted) return;
+      setState(() => _ready = true);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final store = AppStore.i;
+        if (!store.tutorialSeen && store.hasSalon) _startTutorial();
+      });
+    });
+    TutorialRequest.changes.addListener(_onTutorialRequest);
+  }
+
+  @override
+  void dispose() {
+    _skeletonTimer?.cancel();
+    TutorialRequest.changes.removeListener(_onTutorialRequest);
+    super.dispose();
+  }
+
+  void _onTutorialRequest() {
+    if (!mounted || _tutorialRunning) return;
+    _startTutorial();
+  }
+
+  Future<void> _startTutorial() async {
+    if (_tutorialRunning || !mounted) return;
+    _tutorialRunning = true;
+    // The first steps highlight home widgets, so make sure home is visible.
+    if (_tab != 0) setState(() => _tab = 0);
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    if (!mounted) {
+      _tutorialRunning = false;
+      return;
+    }
+    await runTutorial(
+      context,
+      [
+        TutorialStep(
+          target: _heroKey,
+          icon: Hi.wallet,
+          title: 'خلاصه مالی ماه',
+          body:
+              'درآمد، هزینه و سود این ماه را یک‌جا ببینید. با ثبت نوبت‌های انجام‌شده و تراکنش‌ها، این بخش خودکار به‌روز می‌شود.',
+        ),
+        TutorialStep(
+          target: _bellKey,
+          icon: Hi.bellRing,
+          title: 'یادآوری و آلارم نوبت‌ها',
+          body:
+              'از این‌جا آلارم نوبت‌ها را روشن کنید، زمان هر آلارم را تغییر دهید و صدای آن را از رینگتون‌های خود گوشی انتخاب کنید.',
+        ),
+        TutorialStep(
+          target: _navKeys[1],
+          icon: Hi.calendarCheck,
+          title: 'نوبت‌ها',
+          body:
+              'تقویم روزانه، هفتگی و ماهانه سالن. نوبت جدید ثبت کنید؛ تداخل زمانی به‌صورت خودکار بررسی می‌شود.',
+        ),
+        TutorialStep(
+          target: _navKeys[2],
+          icon: Hi.users,
+          title: 'مشتریان',
+          body:
+              'دفتر مشتریان با شماره تماس، دسته‌بندی، بدهی، یادداشت و سوابق مراجعه.',
+        ),
+        TutorialStep(
+          target: _navKeys[3],
+          icon: Hi.services,
+          title: 'مدیریت سالن',
+          body:
+              'خدمات و تعرفه‌ها، گالری نمونه‌کار، مالی و انبار، بکاپ و تنظیمات این‌جاست.',
+        ),
+        TutorialStep(
+          target: _orbKey,
+          icon: Hi.add,
+          title: 'ثبت سریع',
+          body:
+              'با این دکمه در هر صفحه می‌توانید نوبت، مشتری یا خدمت جدید ثبت کنید.',
+        ),
+      ],
+      onDone: () => AppStore.i.setTutorialSeen(true),
+    );
+    _tutorialRunning = false;
+  }
 
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomePage(onGoTab: _go),
+      HomePage(onGoTab: _go, bellKey: _bellKey, heroKey: _heroKey),
       const AppointmentsPage(),
       const CustomersPage(),
       const ManagePage(),
@@ -46,13 +148,17 @@ class _ShellState extends State<Shell> {
         body: LiquidBackground(
           child: SafeArea(
             bottom: false,
-            child: IndexedStack(index: _tab, children: pages),
+            child: _ready
+                ? IndexedStack(index: _tab, children: pages)
+                : const HomeSkeleton(),
           ),
         ),
         bottomNavigationBar: _BottomNav(
           index: _tab,
           onChanged: _go,
           onQuickAdd: () => _quickActions(context),
+          itemKeys: _navKeys,
+          orbKey: _orbKey,
         ),
       ),
     );
@@ -79,7 +185,7 @@ class _ShellState extends State<Shell> {
               Navigator.of(context).push(glassRoute(const AppointmentFormPage()));
             },
           ),
-          const SizedBox(height: 9),
+          const SizedBox(height: 10),
           _quickTile(
             ctx,
             icon: Hi.userAdd,
@@ -91,7 +197,7 @@ class _ShellState extends State<Shell> {
               Navigator.of(context).push(glassRoute(const CustomerFormPage()));
             },
           ),
-          const SizedBox(height: 9),
+          const SizedBox(height: 10),
           _quickTile(
             ctx,
             icon: Hi.services,
@@ -125,27 +231,31 @@ class _ShellState extends State<Shell> {
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(12),
               color: color.withValues(alpha: 0.15),
               border: Border.all(color: color.withValues(alpha: 0.3)),
             ),
-            child: AppIcon(icon, size: 19, color: color),
+            child: AppIcon(icon, size: 18, color: color),
           ),
           const SizedBox(width: 11),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(title, style: T.h3.copyWith(fontSize: 13.5)),
+                Text(title, style: T.h3.copyWith(fontSize: 14)),
                 const SizedBox(height: 2),
-                Text(subtitle, style: T.cap.copyWith(fontSize: 11.5)),
+                Text(subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: T.cap.copyWith(fontSize: 11.5)),
               ],
             ),
           ),
-          const AppIcon(Hi.chevronForward, size: 18, color: C.ink3),
+          const SizedBox(width: 6),
+          const AppIcon(Hi.chevronForward, size: 17, color: C.ink3),
         ],
       ),
     );
@@ -157,11 +267,15 @@ class _BottomNav extends StatelessWidget {
     required this.index,
     required this.onChanged,
     required this.onQuickAdd,
+    required this.itemKeys,
+    required this.orbKey,
   });
 
   final int index;
   final ValueChanged<int> onChanged;
   final VoidCallback onQuickAdd;
+  final List<GlobalKey> itemKeys;
+  final GlobalKey orbKey;
 
   static const _items = [
     (icon: Hi.home, active: Hi.home, label: 'خانه'),
@@ -177,12 +291,19 @@ class _BottomNav extends StatelessWidget {
       minimum: const EdgeInsets.only(bottom: 10),
       child: PageWidth(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: (Layout.side(context) - 4).clamp(6.0, 400.0)),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Row(
             children: [
-              Expanded(child: _GlassPill(index: index, items: _items, onChanged: onChanged)),
+              Expanded(
+                child: _GlassPill(
+                  index: index,
+                  items: _items,
+                  onChanged: onChanged,
+                  itemKeys: itemKeys,
+                ),
+              ),
               const SizedBox(width: 10),
-              _QuickOrb(onTap: onQuickAdd),
+              _QuickOrb(key: orbKey, onTap: onQuickAdd),
             ],
           ),
         ),
@@ -192,11 +313,17 @@ class _BottomNav extends StatelessWidget {
 }
 
 class _GlassPill extends StatefulWidget {
-  const _GlassPill({required this.index, required this.items, required this.onChanged});
+  const _GlassPill({
+    required this.index,
+    required this.items,
+    required this.onChanged,
+    required this.itemKeys,
+  });
 
   final int index;
   final List<({AppIconData icon, AppIconData active, String label})> items;
   final ValueChanged<int> onChanged;
+  final List<GlobalKey> itemKeys;
 
   @override
   State<_GlassPill> createState() => _GlassPillState();
@@ -263,53 +390,53 @@ class _GlassPillState extends State<_GlassPill> with SingleTickerProviderStateMi
                   final sel = i == widget.index;
                   return Expanded(
                     child: GestureDetector(
+                      key: i < widget.itemKeys.length ? widget.itemKeys[i] : null,
                       behavior: HitTestBehavior.opaque,
                       onTap: () => widget.onChanged(i),
-                      child: Center(
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 260),
-                          curve: Curves.easeOutCubic,
-                          height: 56,
-                          width: sel ? 66 : 52,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(28),
-                            gradient: sel
-                                ? LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      Colors.white.withValues(alpha: 0.26),
-                                      C.accent.withValues(alpha: 0.22),
-                                      C.violet.withValues(alpha: 0.14),
-                                    ],
-                                  )
-                                : null,
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: sel ? 0.34 : 0),
-                              width: 1,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 260),
+                        curve: Curves.easeOutCubic,
+                        height: 56,
+                        margin: const EdgeInsets.symmetric(horizontal: 2),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(28),
+                          gradient: sel
+                              ? LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    Colors.white.withValues(alpha: 0.26),
+                                    C.accent.withValues(alpha: 0.22),
+                                    C.violet.withValues(alpha: 0.14),
+                                  ],
+                                )
+                              : null,
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: sel ? 0.34 : 0),
+                            width: 1,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            AppIcon(
+                              sel ? item.active : item.icon,
+                              size: 19,
+                              color: sel ? Colors.white : C.ink2.withValues(alpha: 0.8),
                             ),
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              AppIcon(
-                                sel ? item.active : item.icon,
-                                size: 21,
-                                strokeWidth: sel ? 2.0 : 1.6,
-                                color: sel ? Colors.white : C.ink2.withValues(alpha: 0.78),
+                            const SizedBox(height: 3),
+                            Text(
+                              item.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: T.cap.copyWith(
+                                fontSize: 10.5,
+                                height: 1.1,
+                                fontWeight: sel ? FontWeight.w700 : FontWeight.w400,
+                                color: sel ? Colors.white : C.ink2.withValues(alpha: 0.72),
                               ),
-                              const SizedBox(height: 3),
-                              Text(
-                                item.label,
-                                style: T.cap.copyWith(
-                                  fontSize: 10,
-                                  height: 1.1,
-                                  fontWeight: sel ? FontWeight.w700 : FontWeight.w400,
-                                  color: sel ? Colors.white : C.ink2.withValues(alpha: 0.65),
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -376,7 +503,7 @@ class _SheenPainter extends CustomPainter {
 }
 
 class _QuickOrb extends StatefulWidget {
-  const _QuickOrb({required this.onTap});
+  const _QuickOrb({super.key, required this.onTap});
   final VoidCallback onTap;
 
   @override
@@ -441,7 +568,7 @@ class _QuickOrbState extends State<_QuickOrb> with SingleTickerProviderStateMixi
                     ),
                   ),
                   const Center(
-                    child: AppIcon(Hi.add, color: Color(0xFF12121E), size: 28, strokeWidth: 2.2),
+                    child: AppIcon(Hi.add, color: Color(0xFF12121E), size: 26),
                   ),
                 ],
               ),

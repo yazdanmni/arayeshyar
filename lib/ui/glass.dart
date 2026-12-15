@@ -243,6 +243,7 @@ class GlassPanel extends StatelessWidget {
     );
 
     panel = Stack(
+      fit: StackFit.passthrough,
       children: [
         panel,
         if (specular)
@@ -376,6 +377,7 @@ class GlassButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !loading;
     final base = color ?? C.accent;
+    final fg = primary ? const Color(0xFF0B0C14) : (color ?? C.ink);
     final child = Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -386,7 +388,7 @@ class GlassButton extends StatelessWidget {
             child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF0B0C14)),
           )
         else if (icon != null) ...[
-          AppIcon(icon!, size: 19, color: primary ? const Color(0xFF0B0C14) : C.ink, mirror: mirrorIcon),
+          AppIcon(icon!, size: 18, color: fg, mirror: mirrorIcon),
           const SizedBox(width: 8),
         ],
         if (!loading)
@@ -396,7 +398,7 @@ class GlassButton extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: T.h3.copyWith(
-                color: primary ? const Color(0xFF0B0C14) : C.ink,
+                color: fg,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -424,7 +426,18 @@ class GlassButton extends StatelessWidget {
             height: height,
             radius: radius,
             blur: 18,
-            tint: 0.07,
+            tint: color == null ? 0.07 : 0.05,
+            borderOpacity: color == null ? 0.16 : 0.34,
+            gradient: color == null
+                ? null
+                : LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      color!.withValues(alpha: 0.20),
+                      color!.withValues(alpha: 0.06),
+                    ],
+                  ),
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Center(child: child),
           );
@@ -471,7 +484,7 @@ class GlassIconButton extends StatelessWidget {
       padding: EdgeInsets.zero,
       onTap: onTap,
       child: Center(
-        child: AppIcon(icon, size: size * 0.46, color: color ?? C.ink, mirror: mirror),
+        child: AppIcon(icon, size: size * 0.42, color: color ?? C.ink, mirror: mirror),
       ),
     );
     return tooltip == null ? w : Tooltip(message: tooltip!, child: w);
@@ -597,7 +610,7 @@ class GlassSelect extends StatelessWidget {
       child: Row(
         children: [
           if (icon != null) ...[
-            AppIcon(icon!, size: 18, color: C.ink3),
+            AppIcon(icon!, size: 17, color: C.ink3),
             const SizedBox(width: 8),
           ],
           Expanded(
@@ -620,7 +633,7 @@ class GlassSelect extends StatelessWidget {
               ],
             ),
           ),
-          const AppIcon(Hi.chevronDown, size: 18, color: C.ink3),
+          const AppIcon(Hi.chevronDown, size: 17, color: C.ink3),
         ],
       ),
     );
@@ -665,7 +678,7 @@ class GlassChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            AppIcon(icon!, size: 14, color: selected ? base : C.ink2),
+            AppIcon(icon!, size: 13, color: selected ? base : C.ink2),
             const SizedBox(width: 5),
           ],
           Text(
@@ -761,7 +774,7 @@ class StatusPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            AppIcon(icon!, size: 12, color: color),
+            AppIcon(icon!, size: 11, color: color),
             const SizedBox(width: 4),
           ],
           Flexible(
@@ -814,7 +827,7 @@ class SectionTitle extends StatelessWidget {
                     Text(action!, style: T.cap.copyWith(fontSize: 12, color: C.ink2)),
                     if (onAction != null) ...[
                       const SizedBox(width: 2),
-                      const AppIcon(Hi.chevronForward, size: 13, color: C.ink2),
+                      const AppIcon(Hi.chevronForward, size: 12, color: C.ink2),
                     ],
                   ],
                 ),
@@ -911,8 +924,8 @@ class EmptyState extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: 58,
-            height: 58,
+            width: 56,
+            height: 56,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(colors: [
@@ -921,7 +934,7 @@ class EmptyState extends StatelessWidget {
               ]),
               border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
             ),
-            child: AppIcon(icon, color: C.accent, size: 27),
+            child: AppIcon(icon, color: C.accent, size: 24),
           ),
           const SizedBox(height: 14),
           Text(title, style: T.h3, textAlign: TextAlign.center),
@@ -960,7 +973,10 @@ Future<R?> showGlassSheet<R>({
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-            child: GlassPanel(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: GlassPanel(
               radius: 28,
               blur: 30,
               tint: 0.09,
@@ -980,6 +996,8 @@ Future<R?> showGlassSheet<R>({
                   Flexible(child: builder(ctx)),
                 ],
               ),
+                ),
+              ),
             ),
           ),
         ),
@@ -996,7 +1014,7 @@ void toast(BuildContext context, String message, {bool error = false}) {
       content: Row(
         children: [
           AppIcon(error ? Hi.alertCircle : Hi.checkCircle,
-              size: 18, color: error ? C.rose : C.mint),
+              size: 17, color: error ? C.rose : C.mint),
           const SizedBox(width: 8),
           Expanded(child: Text(message, style: T.body.copyWith(fontSize: 13.5))),
         ],

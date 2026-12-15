@@ -150,7 +150,7 @@ class _ServiceTile extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          IconBadge(icon: serviceIcon(service.category), color: color, size: 44),
+          IconBadge(icon: serviceIcon(service.category), color: color, size: 42),
           const SizedBox(width: 11),
           Expanded(
             child: Column(
@@ -185,7 +185,7 @@ class _ServiceTile extends StatelessWidget {
             children: [
               Text(money(service.price),
                   style: T.body.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700)),
-              Text('تومان', style: T.cap.copyWith(fontSize: 10)),
+              Text('تومان', style: T.cap.copyWith(fontSize: 11)),
             ],
           ),
         ],

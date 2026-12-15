@@ -409,7 +409,7 @@ class _WeekGrid extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const SizedBox(width: 34),
+                  const SizedBox(width: 38),
                   ...days.map((d) {
                     final idx = (d.weekday + 1) % 7;
                     final isSel = sameDay(d, day);
@@ -436,7 +436,7 @@ class _WeekGrid extends StatelessWidget {
                 child: Row(
                   children: [
                     SizedBox(
-                      width: 34,
+                      width: 38,
                       child: Column(
                         children: hours
                             .map((h) => SizedBox(
@@ -446,7 +446,7 @@ class _WeekGrid extends StatelessWidget {
                                     child: Transform.translate(
                                       offset: const Offset(0, -5),
                                       child: Text(clock(h),
-                                          style: T.cap.copyWith(fontSize: 8.5)),
+                                          style: T.cap.copyWith(fontSize: 9.5)),
                                     ),
                                   ),
                                 ))
@@ -522,7 +522,7 @@ class _WeekGrid extends StatelessWidget {
                                         maxLines: height > 34 ? 2 : 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: T.cap.copyWith(
-                                            fontSize: 8, color: Colors.white, height: 1.4),
+                                            fontSize: 9.5, color: Colors.white, height: 1.35),
                                       ),
                                     ),
                                   ),
@@ -574,7 +574,7 @@ class _WeekGrid extends StatelessWidget {
               color: c),
         ),
         const SizedBox(width: 4),
-        Text(label, style: T.cap.copyWith(fontSize: 10)),
+        Text(label, style: T.cap.copyWith(fontSize: 11)),
       ],
     );
   }

@@ -21,6 +21,7 @@ import 'package:arayeshyar/ui/services_page.dart';
 import 'package:arayeshyar/ui/settings_page.dart';
 import 'package:arayeshyar/ui/shell.dart';
 import 'package:arayeshyar/ui/splash_page.dart';
+import 'package:arayeshyar/ui/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -234,4 +235,49 @@ void main() {
   });
   testWidgets('customers page direct', (t) => shot(t, const CustomersPage(), '19_customers_direct'));
   testWidgets('manage page direct', (t) => shot(t, const ManagePage(), '20_manage_direct'));
+
+  testWidgets('tutorial overlay', (t) async {
+    AppStore.i.tutorialSeen = false;
+    addTearDown(() => AppStore.i.tutorialSeen = true);
+    t.view.physicalSize = const Size(780, 1688);
+    t.view.devicePixelRatio = 2.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(wrap(const Shell()));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pump(const Duration(milliseconds: 120));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.pump(const Duration(milliseconds: 600));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/25_tutorial.png'));
+    await t.tap(find.text('ادامه'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 700));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/26_tutorial_step2.png'));
+    await t.tap(find.text('رد کردن'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.text('ادامه'), findsNothing);
+  });
+
+  testWidgets('alarm editor sheet', (t) async {
+    final s = AppStore.i;
+    final tomorrow = DateTime.now().add(const Duration(days: 1));
+    final a = Appt(
+      id: 'tmp_alarm',
+      customerId: 'c1',
+      customerName: 'نگار احمدی',
+      serviceId: 'sv1',
+      serviceName: 'رنگ و مش',
+      day: dayKey(tomorrow),
+      start: 600,
+      duration: 60,
+      price: 1850000,
+      reminderMin: 30,
+    );
+    s.appts.add(a);
+    addTearDown(() => s.appts.removeWhere((e) => e.id == 'tmp_alarm'));
+    await shot(t, const RemindersPage(), '27_alarm_editor', after: () async {
+      await t.tap(find.byWidgetPredicate((w) => w is StatusPill && w.icon == Hi.edit).first);
+      await t.pump(const Duration(milliseconds: 500));
+    });
+  });
 }

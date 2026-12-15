@@ -105,7 +105,7 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 36),
+                  padding: Layout.page(context, top: 4, bottom: 36),
                   physics: const BouncingScrollPhysics(),
                   children: [
                     GlassPanel(

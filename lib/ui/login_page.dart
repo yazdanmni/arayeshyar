@@ -75,7 +75,7 @@ class _LoginPageState extends State<LoginPage> {
               color: C.mint.withValues(alpha: 0.16),
               border: Border.all(color: C.mint.withValues(alpha: 0.35)),
             ),
-            child: const AppIcon(Hi.cloudCheck, color: C.mint, size: 26),
+            child: const AppIcon(Hi.cloudCheck, color: C.mint, size: 24),
           ),
           const SizedBox(height: 12),
           Text('بکاپ پیدا شد و بازیابی شد', style: T.h2, textAlign: TextAlign.center),
@@ -89,6 +89,7 @@ class _LoginPageState extends State<LoginPage> {
           _row('تاریخ بکاپ', jDateFull(b.at)),
           _row('تعداد مشتری', '${fa(b.customers.toString())} نفر'),
           _row('تعداد نوبت', '${fa(b.appts.toString())} نوبت'),
+          _row('تعداد خدمات', '${fa(b.services.toString())} خدمت'),
           const SizedBox(height: 16),
           GlassButton(label: 'ورود به سالن', onPressed: () => Navigator.pop(ctx)),
         ],
@@ -143,11 +144,11 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    Text('آریاشیار', textAlign: TextAlign.center, style: T.h1.copyWith(fontSize: 27)),
+                    Text('آرایش یار', textAlign: TextAlign.center, style: T.h1.copyWith(fontSize: 27)),
                     const SizedBox(height: 6),
                     Text('مدیریت سالن، بدون اینترنت',
                         textAlign: TextAlign.center, style: T.cap.copyWith(fontSize: 12.5)),
-                    const SizedBox(height: 34),
+                    const SizedBox(height: 28),
                     GlassPanel(
                       radius: 26,
                       blur: 26,
@@ -161,7 +162,7 @@ class _LoginPageState extends State<LoginPage> {
                             Text('ورود با ایمیل', style: T.h2),
                             const SizedBox(height: 4),
                             Text(
-                              'با ایمیل خود وارد شوید. اگر برای این ایمیل بکاپی روی گوشی باشد، به‌طور خودکار بازگردانی می‌شود.',
+                              'با ایمیل خود وارد شوید. بکاپ‌ها به همین ایمیل گره خورده‌اند؛ اگر بکاپی برای این ایمیل باشد، به‌طور خودکار بازیابی می‌شود.',
                               style: T.cap.copyWith(height: 1.9),
                             ),
                             const SizedBox(height: 18),
@@ -171,13 +172,13 @@ class _LoginPageState extends State<LoginPage> {
                               controller: _email,
                               keyboardType: TextInputType.emailAddress,
                               textAlign: TextAlign.left,
-                              prefix: const AppIcon(Hi.mail, size: 17, color: C.ink3),
+                              prefix: const AppIcon(Hi.mail, size: 16, color: C.ink3),
                             ),
                             if (_error != null) ...[
                               const SizedBox(height: 10),
                               Row(
                                 children: [
-                                  const AppIcon(Hi.info, size: 15, color: C.rose),
+                                  const AppIcon(Hi.info, size: 14, color: C.rose),
                                   const SizedBox(width: 6),
                                   Text(_error!,
                                       style: T.cap.copyWith(color: C.rose, fontSize: 12)),
@@ -195,7 +196,7 @@ class _LoginPageState extends State<LoginPage> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const AppIcon(Hi.lock, size: 13, color: C.ink3),
+                                const AppIcon(Hi.lock, size: 12, color: C.ink3),
                                 const SizedBox(width: 6),
                                 Flexible(
                                   child: Text(

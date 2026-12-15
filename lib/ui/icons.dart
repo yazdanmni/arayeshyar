@@ -1,115 +1,114 @@
 import 'package:flutter/material.dart';
-import 'package:hugeicons/hugeicons.dart';
 
-/// Icon data type used by the Hugeicons package.
-typedef AppIconData = List<List<dynamic>>;
+/// Icon data type used by the app (Material rounded icon family).
+typedef AppIconData = IconData;
 
-/// Semantic icon set (Hugeicons • Stroke Rounded) used everywhere in the app.
+/// Semantic icon set used everywhere in the app.
 ///
-/// Directional icons are chosen for the app's RTL layout:
-///  * [back] is a left arrow that is mirrored automatically in RTL (→ points right)
+/// The app is always RTL, so directional icons are fixed for right-to-left:
+///  * [back] is a left arrow mirrored automatically in RTL (→ points right)
 ///  * [chevronForward] points to the reading-forward direction (left in RTL)
 ///  * [chevronBack] points to the reading-backward direction (right in RTL)
 class Hi {
   Hi._();
 
   // ---- navigation / chrome ------------------------------------------------
-  static const AppIconData home = HugeIcons.strokeRoundedHome01;
-  static const AppIconData calendar = HugeIcons.strokeRoundedCalendar03;
-  static const AppIconData users = HugeIcons.strokeRoundedUserMultiple;
-  static const AppIconData grid = HugeIcons.strokeRoundedGrid;
-  static const AppIconData add = HugeIcons.strokeRoundedAdd01;
-  static const AppIconData close = HugeIcons.strokeRoundedCancel01;
-  static const AppIconData search = HugeIcons.strokeRoundedSearch01;
-  static const AppIconData back = HugeIcons.strokeRoundedArrowLeft01;
-  static const AppIconData chevronForward = HugeIcons.strokeRoundedChevronLeft;
-  static const AppIconData chevronBack = HugeIcons.strokeRoundedChevronRight;
-  static const AppIconData chevronDown = HugeIcons.strokeRoundedChevronDown;
-  static const AppIconData arrowUp = HugeIcons.strokeRoundedArrowUp01;
-  static const AppIconData arrowDown = HugeIcons.strokeRoundedArrowDown01;
-  static const AppIconData arrowUpRight = HugeIcons.strokeRoundedArrowUpRight01;
-  static const AppIconData arrowDownLeft = HugeIcons.strokeRoundedArrowDownLeft01;
-  static const AppIconData externalLink = HugeIcons.strokeRoundedLinkSquare01;
+  static const AppIconData home = Icons.home_rounded;
+  static const AppIconData calendar = Icons.calendar_month_rounded;
+  static const AppIconData users = Icons.people_alt_rounded;
+  static const AppIconData grid = Icons.grid_view_rounded;
+  static const AppIconData add = Icons.add_rounded;
+  static const AppIconData close = Icons.close_rounded;
+  static const AppIconData search = Icons.search_rounded;
+  static const AppIconData back = Icons.arrow_back_rounded;
+  static const AppIconData chevronForward = Icons.chevron_left_rounded;
+  static const AppIconData chevronBack = Icons.chevron_right_rounded;
+  static const AppIconData chevronDown = Icons.keyboard_arrow_down_rounded;
+  static const AppIconData arrowUp = Icons.arrow_upward_rounded;
+  static const AppIconData arrowDown = Icons.arrow_downward_rounded;
+  static const AppIconData arrowUpRight = Icons.north_east_rounded;
+  static const AppIconData arrowDownLeft = Icons.south_west_rounded;
+  static const AppIconData externalLink = Icons.open_in_new_rounded;
 
   // ---- people -------------------------------------------------------------
-  static const AppIconData user = HugeIcons.strokeRoundedUser;
-  static const AppIconData userAdd = HugeIcons.strokeRoundedUserAdd01;
-  static const AppIconData userCheck = HugeIcons.strokeRoundedUserCheck01;
+  static const AppIconData user = Icons.person_outline_rounded;
+  static const AppIconData userAdd = Icons.person_add_alt_1_rounded;
+  static const AppIconData userCheck = Icons.how_to_reg_rounded;
 
   // ---- salon / services ---------------------------------------------------
-  static const AppIconData scissors = HugeIcons.strokeRoundedScissors;
-  static const AppIconData services = HugeIcons.strokeRoundedHairDryer;
-  static const AppIconData palette = HugeIcons.strokeRoundedPalette;
-  static const AppIconData hand = HugeIcons.strokeRoundedHand;
-  static const AppIconData flower = HugeIcons.strokeRoundedFlower;
-  static const AppIconData sparkles = HugeIcons.strokeRoundedSparkles;
-  static const AppIconData droplet = HugeIcons.strokeRoundedDroplet;
-  static const AppIconData store = HugeIcons.strokeRoundedStore01;
+  static const AppIconData scissors = Icons.content_cut_rounded;
+  static const AppIconData services = Icons.design_services_rounded;
+  static const AppIconData palette = Icons.palette_outlined;
+  static const AppIconData hand = Icons.back_hand_outlined;
+  static const AppIconData flower = Icons.spa_outlined;
+  static const AppIconData sparkles = Icons.auto_awesome_outlined;
+  static const AppIconData droplet = Icons.water_drop_outlined;
+  static const AppIconData store = Icons.storefront_rounded;
 
   // ---- agenda / time ------------------------------------------------------
-  static const AppIconData clock = HugeIcons.strokeRoundedClock01;
-  static const AppIconData calendarToday = HugeIcons.strokeRoundedCalendar03;
-  static const AppIconData calendarCheck = HugeIcons.strokeRoundedCalendarCheck;
-  static const AppIconData calendarRemove = HugeIcons.strokeRoundedCalendarRemove01;
-  static const AppIconData note = HugeIcons.strokeRoundedNote;
-  static const AppIconData stickyNote = HugeIcons.strokeRoundedNote01;
-  static const AppIconData alarm = HugeIcons.strokeRoundedAlarmClock;
-  static const AppIconData alarmOff = HugeIcons.strokeRoundedAlarmClockOff;
-  static const AppIconData bell = HugeIcons.strokeRoundedBell;
-  static const AppIconData bellRing = HugeIcons.strokeRoundedBellRing;
-  static const AppIconData notification = HugeIcons.strokeRoundedNotification01;
-  static const AppIconData notificationActive = HugeIcons.strokeRoundedNotification02;
-  static const AppIconData sun = HugeIcons.strokeRoundedSun01;
-  static const AppIconData moon = HugeIcons.strokeRoundedMoon;
+  static const AppIconData clock = Icons.schedule_rounded;
+  static const AppIconData calendarToday = Icons.today_rounded;
+  static const AppIconData calendarCheck = Icons.event_available_rounded;
+  static const AppIconData calendarRemove = Icons.event_busy_rounded;
+  static const AppIconData note = Icons.event_note_rounded;
+  static const AppIconData stickyNote = Icons.sticky_note_2_outlined;
+  static const AppIconData alarm = Icons.alarm_rounded;
+  static const AppIconData alarmOff = Icons.alarm_off_rounded;
+  static const AppIconData bell = Icons.notifications_none_rounded;
+  static const AppIconData bellRing = Icons.notifications_active_outlined;
+  static const AppIconData notification = Icons.notifications_none_rounded;
+  static const AppIconData notificationActive = Icons.notifications_active_outlined;
+  static const AppIconData sun = Icons.wb_sunny_outlined;
+  static const AppIconData moon = Icons.nightlight_outlined;
 
   // ---- finance ------------------------------------------------------------
-  static const AppIconData wallet = HugeIcons.strokeRoundedWallet01;
-  static const AppIconData receipt = HugeIcons.strokeRoundedReceiptText;
-  static const AppIconData shoppingBag = HugeIcons.strokeRoundedShoppingBag01;
-  static const AppIconData package = HugeIcons.strokeRoundedPackage01;
-  static const AppIconData tag = HugeIcons.strokeRoundedTag01;
-  static const AppIconData trendingUp = HugeIcons.strokeRoundedTrendingUp;
-  static const AppIconData trendingDown = HugeIcons.strokeRoundedTrendingDown;
+  static const AppIconData wallet = Icons.account_balance_wallet_outlined;
+  static const AppIconData receipt = Icons.receipt_long_rounded;
+  static const AppIconData shoppingBag = Icons.shopping_bag_outlined;
+  static const AppIconData package = Icons.inventory_2_outlined;
+  static const AppIconData tag = Icons.sell_outlined;
+  static const AppIconData trendingUp = Icons.trending_up_rounded;
+  static const AppIconData trendingDown = Icons.trending_down_rounded;
 
   // ---- gallery / media ----------------------------------------------------
-  static const AppIconData image = HugeIcons.strokeRoundedImage01;
-  static const AppIconData imageAdd = HugeIcons.strokeRoundedImageAdd01;
-  static const AppIconData imageOff = HugeIcons.strokeRoundedImageNotFound01;
-  static const AppIconData camera = HugeIcons.strokeRoundedCamera01;
-  static const AppIconData upload = HugeIcons.strokeRoundedUpload01;
+  static const AppIconData image = Icons.photo_library_outlined;
+  static const AppIconData imageAdd = Icons.add_photo_alternate_outlined;
+  static const AppIconData imageOff = Icons.image_not_supported_outlined;
+  static const AppIconData camera = Icons.photo_camera_outlined;
+  static const AppIconData upload = Icons.upload_rounded;
 
   // ---- account / system ---------------------------------------------------
-  static const AppIconData mail = HugeIcons.strokeRoundedMailAtSign01;
-  static const AppIconData login = HugeIcons.strokeRoundedLogin01;
-  static const AppIconData logout = HugeIcons.strokeRoundedLogout01;
-  static const AppIconData lock = HugeIcons.strokeRoundedLock;
-  static const AppIconData settings = HugeIcons.strokeRoundedSettings01;
-  static const AppIconData shield = HugeIcons.strokeRoundedShield01;
-  static const AppIconData shieldCheck = HugeIcons.strokeRoundedShieldCheck;
-  static const AppIconData cloudBackup = HugeIcons.strokeRoundedCloudBackup;
-  static const AppIconData cloudCheck = HugeIcons.strokeRoundedCloudCheck;
-  static const AppIconData restore = HugeIcons.strokeRoundedRefresh01;
-  static const AppIconData history = HugeIcons.strokeRoundedHistory;
-  static const AppIconData info = HugeIcons.strokeRoundedInformationCircle;
-  static const AppIconData help = HugeIcons.strokeRoundedHelpCircle;
-  static const AppIconData alert = HugeIcons.strokeRoundedAlert01;
-  static const AppIconData alertCircle = HugeIcons.strokeRoundedAlertCircle;
-  static const AppIconData tick = HugeIcons.strokeRoundedTick02;
-  static const AppIconData checkCircle = HugeIcons.strokeRoundedCheckmarkCircle01;
-  static const AppIconData delete = HugeIcons.strokeRoundedDelete02;
-  static const AppIconData heart = HugeIcons.strokeRoundedHeart;
-  static const AppIconData playCircle = HugeIcons.strokeRoundedPlayCircle;
-  static const AppIconData edit = HugeIcons.strokeRoundedPencilEdit01;
-  static const AppIconData sound = HugeIcons.strokeRoundedMusicNote01;
-  static const AppIconData instagram = HugeIcons.strokeRoundedInstagram;
+  static const AppIconData mail = Icons.alternate_email_rounded;
+  static const AppIconData login = Icons.login_rounded;
+  static const AppIconData logout = Icons.logout_rounded;
+  static const AppIconData lock = Icons.lock_outline_rounded;
+  static const AppIconData settings = Icons.settings_outlined;
+  static const AppIconData shield = Icons.shield_outlined;
+  static const AppIconData shieldCheck = Icons.verified_user_outlined;
+  static const AppIconData cloudBackup = Icons.backup_outlined;
+  static const AppIconData cloudCheck = Icons.cloud_done_outlined;
+  static const AppIconData restore = Icons.restore_rounded;
+  static const AppIconData history = Icons.history_rounded;
+  static const AppIconData info = Icons.info_outline_rounded;
+  static const AppIconData help = Icons.help_outline_rounded;
+  static const AppIconData alert = Icons.warning_amber_rounded;
+  static const AppIconData alertCircle = Icons.error_outline_rounded;
+  static const AppIconData tick = Icons.check_rounded;
+  static const AppIconData checkCircle = Icons.check_circle_outline_rounded;
+  static const AppIconData delete = Icons.delete_outline_rounded;
+  static const AppIconData heart = Icons.favorite_border_rounded;
+  static const AppIconData playCircle = Icons.play_circle_outline_rounded;
+  static const AppIconData edit = Icons.edit_outlined;
+  static const AppIconData sound = Icons.music_note_rounded;
+  static const AppIconData instagram = Icons.camera_alt_rounded;
 }
 
-/// App-wide icon widget: thin, consistent stroke weight for readability.
+/// App-wide icon widget: crisp, consistently sized rounded icons.
 class AppIcon extends StatelessWidget {
   const AppIcon(
     this.icon, {
     super.key,
-    this.size = 20,
+    this.size = 18,
     this.color,
     this.strokeWidth = 1.7,
     this.mirror = false,
@@ -118,6 +117,9 @@ class AppIcon extends StatelessWidget {
   final AppIconData icon;
   final double size;
   final Color? color;
+
+  /// Kept for API compatibility with older call sites; the icon family is
+  /// font-based and uses a fixed optical weight.
   final double strokeWidth;
 
   /// Mirror horizontally in RTL layouts (for directional arrows only).
@@ -125,13 +127,9 @@ class AppIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return HugeIcon(
-      icon: icon,
-      size: size,
-      color: color,
-      strokeWidth: strokeWidth,
-      matchTextDirection: mirror,
-    );
+    // Note: directional Material icons such as [Hi.back] already carry
+    // `matchTextDirection: true`, so they mirror automatically in RTL.
+    return Icon(icon, size: size, color: color);
   }
 }
 

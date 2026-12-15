@@ -78,7 +78,7 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
                     opacity: appear,
                     child: Column(
                       children: [
-                        Text('آریاشیار',
+                        Text('آرایش یار',
                             style: T.display.copyWith(fontSize: 34, letterSpacing: 1)),
                         const SizedBox(height: 8),
                         Text('دستیار سالن زیبایی و آرایش',

@@ -130,7 +130,7 @@ class ApptCard extends StatelessWidget {
           if (onTap != null)
             const Padding(
               padding: EdgeInsets.only(right: 4),
-              child: AppIcon(Hi.chevronForward, size: 18, color: C.ink3),
+              child: AppIcon(Hi.chevronForward, size: 17, color: C.ink3),
             ),
         ],
       ),
@@ -170,7 +170,7 @@ class StatCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null) ...[
-                AppIcon(icon!, size: 12, color: C.ink3),
+                AppIcon(icon!, size: 11, color: C.ink3),
                 const SizedBox(width: 4),
               ],
               Flexible(
@@ -192,7 +192,12 @@ class StatCard extends StatelessWidget {
                     fontSize: 16.5, fontWeight: FontWeight.w700, color: color)),
           ),
           const SizedBox(height: 2),
-          Text(hint ?? unit, style: T.cap.copyWith(fontSize: 10.5, color: C.ink3)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(hint ?? unit,
+                maxLines: 1,
+                style: T.cap.copyWith(fontSize: 11, color: C.ink3)),
+          ),
         ],
       ),
     );
@@ -229,14 +234,14 @@ class ToolTile extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(13),
               color: color.withValues(alpha: 0.14),
               border: Border.all(color: color.withValues(alpha: 0.28)),
             ),
-            child: AppIcon(icon, size: 20, color: color),
+            child: AppIcon(icon, size: 18, color: color),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -260,7 +265,7 @@ class ToolTile extends StatelessWidget {
                 style: T.cap.copyWith(fontSize: 11.5, color: color)),
           ],
           const SizedBox(width: 4),
-          const AppIcon(Hi.chevronForward, size: 18, color: C.ink3),
+          const AppIcon(Hi.chevronForward, size: 17, color: C.ink3),
         ],
       ),
     );
@@ -316,7 +321,7 @@ class IconBadge extends StatelessWidget {
         color: color.withValues(alpha: 0.14),
         border: Border.all(color: color.withValues(alpha: 0.26)),
       ),
-      child: AppIcon(icon, size: size * 0.46, color: color),
+      child: AppIcon(icon, size: size * 0.42, color: color),
     );
   }
 }

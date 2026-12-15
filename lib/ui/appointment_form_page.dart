@@ -29,7 +29,10 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
   late int _duration;
   late int _price;
   late bool _reminder;
+  late int _reminderMin;
   late ApptStatus _status;
+
+  static const _reminderOptions = [10, 30, 60, 120, 180];
 
   final _note = TextEditingController();
   final _durationCtrl = TextEditingController();
@@ -48,6 +51,7 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
     _duration = a?.duration ?? 60;
     _price = a?.price ?? 0;
     _reminder = a?.reminder ?? true;
+    _reminderMin = a?.reminderMin ?? store.defaultReminder;
     _status = a?.status ?? ApptStatus.reserved;
     _note.text = a?.note ?? '';
     _durationCtrl.text = _duration.toString();
@@ -212,7 +216,8 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
         ..price = _price
         ..note = _note.text.trim()
         ..status = _status
-        ..reminder = _reminder;
+        ..reminder = _reminder
+        ..reminderMin = _reminderMin;
       store.updateAppt(a);
       if (!mounted) return;
       toast(context, 'تغییرات ذخیره شد');
@@ -231,7 +236,7 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
         note: _note.text.trim(),
         status: _status,
         reminder: _reminder,
-        reminderMin: store.defaultReminder,
+        reminderMin: _reminderMin,
         createdAt: DateTime.now(),
       );
       store.addAppt(a);
@@ -259,7 +264,6 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final store = AppStore.i;
     return Scaffold(
       body: LiquidBackground(
         child: SafeArea(
@@ -379,28 +383,55 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
                       radius: 18,
                       blur: 16,
                       tint: 0.05,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                      child: Row(
+                      padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Switch.adaptive(
-                            value: _reminder,
-                            activeTrackColor: C.accent.withValues(alpha: 0.6),
-                            activeThumbColor: Colors.white,
-                            onChanged: (v) => setState(() => _reminder = v),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text('یادآوری اعلان', style: T.h3.copyWith(fontSize: 13.5)),
-                                Text(
-                                  'اعلان گوشی ${fa(store.defaultReminder.toString())} دقیقه پیش از نوبت',
-                                  style: T.cap.copyWith(fontSize: 11.5),
+                          Row(
+                            children: [
+                              Switch.adaptive(
+                                value: _reminder,
+                                activeTrackColor: C.accent.withValues(alpha: 0.6),
+                                activeThumbColor: Colors.white,
+                                onChanged: (v) => setState(() => _reminder = v),
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text('یادآوری آلارم', style: T.h3.copyWith(fontSize: 14)),
+                                    Text(
+                                      _reminder
+                                          ? 'اعلان گوشی ${fa(_reminderMin.toString())} دقیقه پیش از نوبت'
+                                          : 'آلارم این نوبت خاموش است',
+                                      style: T.cap.copyWith(fontSize: 11.5),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
+                          if (_reminder) ...[
+                            const SizedBox(height: 8),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                alignment: WrapAlignment.end,
+                                children: (<int>{..._reminderOptions, _reminderMin}.toList()
+                                      ..sort())
+                                    .map((m) => GlassChip(
+                                          label: '${fa(m.toString())} دقیقه قبل',
+                                          dense: true,
+                                          selected: _reminderMin == m,
+                                          onTap: () => setState(() => _reminderMin = m),
+                                        ))
+                                    .toList(),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),

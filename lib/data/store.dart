@@ -17,12 +17,14 @@ class BackupInfo {
     required this.at,
     required this.customers,
     required this.appts,
+    this.services = 0,
     required this.sizeKb,
   });
   final File file;
   final DateTime at;
   final int customers;
   final int appts;
+  final int services;
   final int sizeKb;
 }
 
@@ -61,6 +63,10 @@ class AppStore extends ChangeNotifier {
   String ringtoneTitle = '';
   DateTime? lastBackupAt;
 
+  /// Whether the step-by-step tutorial has been completed/skipped.
+  /// Defaults to true so only [bootstrap] enables it for fresh installs.
+  bool tutorialSeen = true;
+
   bool get loggedIn => email.isNotEmpty;
   bool get hasSalon => salon != null;
 
@@ -72,9 +78,70 @@ class AppStore extends ChangeNotifier {
     return dir;
   }
 
+  static String _hash(String s) {
+    var h = 0x811c9dc5;
+    for (final c in s.codeUnits) {
+      h ^= c;
+      h = (h * 0x01000193) & 0xffffffff;
+    }
+    return h.toRadixString(16).padLeft(8, '0');
+  }
+
+  /// Collision-free, filesystem-safe key for an email address. The readable
+  /// prefix keeps files recognisable while the hash guarantees that emails
+  /// like `a.b@x.com` and `a_b@x.com` never share data or backups.
   String _key(String mail) {
+    final clean = mail.toLowerCase().trim();
+    final slug = clean.replaceAll(RegExp(r'[^a-z0-9]+'), '_');
+    final short = slug.length > 28 ? slug.substring(0, 28) : slug;
+    return '${short}_${_hash(clean)}';
+  }
+
+  /// Key format used by older versions (no hash suffix) — read only for
+  /// migrating data that already exists on the device.
+  String _legacyKey(String mail) {
     final clean = mail.toLowerCase().trim().replaceAll(RegExp(r'[^a-z0-9]'), '_');
     return clean.length > 48 ? clean.substring(0, 48) : clean;
+  }
+
+  /// Moves data/backups created by older versions under [mail] to the new
+  /// collision-free key. Safe to call repeatedly.
+  Future<void> _migrateLegacy(String mail) async {
+    final old = _legacyKey(mail);
+    final cur = _key(mail);
+    if (old == cur) return;
+    try {
+      final root = await _root();
+      final sep = Platform.pathSeparator;
+      final oldData = File('${root.path}${sep}data_$old.json');
+      final newData = File('${root.path}${sep}data_$cur.json');
+      if (await oldData.exists() && !await newData.exists()) {
+        await oldData.rename(newData.path);
+      }
+      final oldDir = Directory('${root.path}${sep}backups$sep$old');
+      final newDir = Directory('${root.path}${sep}backups$sep$cur');
+      if (await oldDir.exists()) {
+        if (!await newDir.exists()) await newDir.create(recursive: true);
+        final existing = (await newDir.list().toList()).whereType<File>().length;
+        if (existing == 0) {
+          await for (final e in oldDir.list()) {
+            if (e is File) {
+              final name = e.path.split(sep).last;
+              await e.rename('${newDir.path}$sep$name');
+            }
+          }
+          try {
+            await oldDir.delete(recursive: true);
+          } catch (_) {}
+        }
+      }
+      final legacyTs = _prefs?.getInt('last_backup_$old');
+      if (legacyTs != null && _prefs?.getInt('last_backup_$cur') == null) {
+        await _prefs?.setInt('last_backup_$cur', legacyTs);
+      }
+    } catch (e) {
+      debugPrint('legacy migrate failed: $e');
+    }
   }
 
   Future<File> _dataFile(String mail) async {
@@ -99,6 +166,7 @@ class AppStore extends ChangeNotifier {
     defaultReminder = prefs.getInt('default_reminder') ?? 30;
     ringtoneUri = prefs.getString('ringtone_uri') ?? '';
     ringtoneTitle = prefs.getString('ringtone_title') ?? '';
+    tutorialSeen = prefs.getBool('tutorial_seen') ?? false;
     Notifier.soundUri = ringtoneUri;
     if (email.isNotEmpty) {
       await _loadFor(email);
@@ -106,12 +174,14 @@ class AppStore extends ChangeNotifier {
     loaded = true;
     notifyListeners();
     if (email.isNotEmpty) {
-      Notifier.resync(appts);
+      if (notificationsEnabled) Notifier.resync(appts);
+      _maybeAutoBackup();
     }
   }
 
   Future<void> _loadFor(String mail) async {
     _clearData();
+    await _migrateLegacy(mail);
     final file = await _dataFile(mail);
     if (await file.exists()) {
       try {
@@ -125,6 +195,15 @@ class AppStore extends ChangeNotifier {
     lastBackupAt = ts == null ? null : DateTime.fromMillisecondsSinceEpoch(ts);
   }
 
+  bool get _hasAnyData =>
+      salon != null ||
+      services.isNotEmpty ||
+      customers.isNotEmpty ||
+      appts.isNotEmpty ||
+      txns.isNotEmpty ||
+      stock.isNotEmpty ||
+      gallery.isNotEmpty;
+
   void _clearData() {
     salon = null;
     services = [];
@@ -137,6 +216,7 @@ class AppStore extends ChangeNotifier {
 
   // ---- auth --------------------------------------------------------------
   Future<bool> hasBackup(String mail) async {
+    await _migrateLegacy(mail.trim().toLowerCase());
     final dir = await _backupDir(mail);
     final files = await _backupFiles(dir);
     return files.isNotEmpty;
@@ -151,25 +231,35 @@ class AppStore extends ChangeNotifier {
     return list;
   }
 
-  Future<BackupInfo?> latestBackup(String mail) async {
-    final dir = await _backupDir(mail);
-    final files = await _backupFiles(dir);
-    if (files.isEmpty) return null;
-    final f = files.first;
-    int c = 0, a = 0;
+  Future<BackupInfo> _infoFor(File f) async {
+    int c = 0, a = 0, sv = 0;
+    var at = (await f.stat()).modified;
     try {
       final json = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
+      final saved = json['savedAt'];
+      if (saved is String) at = DateTime.tryParse(saved) ?? at;
       final data = json['data'] as Map<String, dynamic>? ?? {};
       c = (data['customers'] as List?)?.length ?? 0;
       a = (data['appts'] as List?)?.length ?? 0;
+      sv = (data['services'] as List?)?.length ?? 0;
     } catch (_) {}
     return BackupInfo(
       file: f,
-      at: (await f.stat()).modified,
+      at: at,
       customers: c,
       appts: a,
+      services: sv,
       sizeKb: ((await f.length()) / 1024).round(),
     );
+  }
+
+  Future<BackupInfo?> latestBackup(String mail) async {
+    final normalized = mail.trim().toLowerCase();
+    await _migrateLegacy(normalized);
+    final dir = await _backupDir(normalized);
+    final files = await _backupFiles(dir);
+    if (files.isEmpty) return null;
+    return _infoFor(files.first);
   }
 
   /// Signs in with an email. If a local backup exists and this device has no
@@ -178,13 +268,14 @@ class AppStore extends ChangeNotifier {
     final normalized = mail.trim().toLowerCase();
     email = normalized;
     await _prefs?.setString('session_email', normalized);
-    final dataFile = await _dataFile(normalized);
-    final hadLocalData = await dataFile.exists();
     await _loadFor(normalized);
+    final localHasData = _hasAnyData;
 
     final backup = await latestBackup(normalized);
     var restored = false;
-    if (backup != null && !hadLocalData) {
+    // Restore when this device has no usable data for the email yet (fresh
+    // install, cleared data or an empty/corrupt data file).
+    if (backup != null && !localHasData) {
       restored = await _restoreFromFile(backup.file);
       if (restored) {
         lastBackupAt = backup.at;
@@ -193,15 +284,22 @@ class AppStore extends ChangeNotifier {
       }
     }
     notifyListeners();
-    if (restored) Notifier.resync(appts);
+    if (restored && notificationsEnabled) Notifier.resync(appts);
     return LoginResult(
       restored: restored,
       backup: backup,
-      isNew: !hadLocalData && backup == null,
+      isNew: !localHasData && backup == null,
     );
   }
 
   Future<void> signOut() async {
+    // Make sure the latest changes are safe before clearing the session.
+    if (autoBackup && email.isNotEmpty && _hasAnyData) {
+      final now = DateTime.now();
+      if (lastBackupAt == null || now.difference(lastBackupAt!) >= backupInterval) {
+        await backupNow(auto: true);
+      }
+    }
     await _prefs?.remove('session_email');
     email = '';
     _clearData();
@@ -257,7 +355,7 @@ class AppStore extends ChangeNotifier {
     }
   }
 
-  Future<void> _writeNow() async {
+  Future<void> _writeNow({bool backup = true}) async {
     if (email.isEmpty) return;
     try {
       final file = await _dataFile(email);
@@ -265,11 +363,13 @@ class AppStore extends ChangeNotifier {
     } catch (e) {
       debugPrint('save failed: $e');
     }
-    _maybeAutoBackup();
+    if (backup) _maybeAutoBackup();
   }
 
+  bool _backingUp = false;
+
   Future<void> _maybeAutoBackup() async {
-    if (!autoBackup || email.isEmpty) return;
+    if (!autoBackup || email.isEmpty || _backingUp || !_hasAnyData) return;
     final now = DateTime.now();
     if (lastBackupAt != null && now.difference(lastBackupAt!) < backupInterval) return;
     await backupNow(auto: true);
@@ -277,11 +377,16 @@ class AppStore extends ChangeNotifier {
 
   // ---- backup ------------------------------------------------------------
   Future<BackupInfo?> backupNow({bool auto = false}) async {
-    if (email.isEmpty) return null;
+    if (email.isEmpty || _backingUp) return null;
+    _backingUp = true;
     try {
       final dir = await _backupDir(email);
-      final stamp = DateTime.now().millisecondsSinceEpoch;
-      final file = File('${dir.path}${Platform.pathSeparator}backup_$stamp.json');
+      var stamp = DateTime.now().millisecondsSinceEpoch;
+      var file = File('${dir.path}${Platform.pathSeparator}backup_$stamp.json');
+      while (await file.exists()) {
+        stamp += 1;
+        file = File('${dir.path}${Platform.pathSeparator}backup_$stamp.json');
+      }
       final payload = {
         'version': 1,
         'email': email,
@@ -307,11 +412,14 @@ class AppStore extends ChangeNotifier {
         at: lastBackupAt!,
         customers: customers.length,
         appts: appts.length,
+        services: services.length,
         sizeKb: ((await file.length()) / 1024).round(),
       );
     } catch (e) {
       debugPrint('backup failed: $e');
       return null;
+    } finally {
+      _backingUp = false;
     }
   }
 
@@ -321,7 +429,7 @@ class AppStore extends ChangeNotifier {
       final data = json['data'] as Map<String, dynamic>?;
       if (data == null) return false;
       _applyJson(data);
-      await _writeNow();
+      await _writeNow(backup: false);
       notifyListeners();
       return true;
     } catch (e) {
@@ -330,12 +438,17 @@ class AppStore extends ChangeNotifier {
     }
   }
 
+  Future<void> _afterRestore(BackupInfo b) async {
+    lastBackupAt = b.at;
+    await _prefs?.setInt(
+        'last_backup_${_key(email)}', b.at.millisecondsSinceEpoch);
+    if (notificationsEnabled) await Notifier.resync(appts);
+    notifyListeners();
+  }
+
   Future<bool> restoreFrom(BackupInfo b) async {
     final ok = await _restoreFromFile(b.file);
-    if (ok) {
-      lastBackupAt = b.at;
-      notifyListeners();
-    }
+    if (ok) await _afterRestore(b);
     return ok;
   }
 
@@ -343,25 +456,17 @@ class AppStore extends ChangeNotifier {
     final b = await latestBackup(email);
     if (b == null) return false;
     final ok = await _restoreFromFile(b.file);
-    if (ok) {
-      lastBackupAt = b.at;
-      notifyListeners();
-    }
+    if (ok) await _afterRestore(b);
     return ok;
   }
 
   Future<List<BackupInfo>> backups() async {
+    await _migrateLegacy(email);
     final dir = await _backupDir(email);
     final files = await _backupFiles(dir);
     final out = <BackupInfo>[];
     for (final f in files.take(backupKeep)) {
-      out.add(BackupInfo(
-        file: f,
-        at: (await f.stat()).modified,
-        customers: 0,
-        appts: 0,
-        sizeKb: ((await f.length()) / 1024).round(),
-      ));
+      out.add(await _infoFor(f));
     }
     return out;
   }
@@ -389,6 +494,12 @@ class AppStore extends ChangeNotifier {
   Future<void> setDefaultReminder(int minutes) async {
     defaultReminder = minutes;
     await _prefs?.setInt('default_reminder', minutes);
+    notifyListeners();
+  }
+
+  Future<void> setTutorialSeen(bool v) async {
+    tutorialSeen = v;
+    await _prefs?.setBool('tutorial_seen', v);
     notifyListeners();
   }
 

@@ -5,10 +5,15 @@ typedef AppIconData = IconData;
 
 /// Semantic icon set used everywhere in the app.
 ///
-/// The app is always RTL, so directional icons are fixed for right-to-left:
-///  * [back] is a left arrow mirrored automatically in RTL (→ points right)
-///  * [chevronForward] points to the reading-forward direction (left in RTL)
-///  * [chevronBack] points to the reading-backward direction (right in RTL)
+/// The app is always RTL, so directional icons are fixed for right-to-left.
+/// Note: Material's [Icons.chevron_left]/[Icons.chevron_right] and
+/// [Icons.arrow_back] carry `matchTextDirection: true`, so [Icon] mirrors them
+/// automatically in RTL — never hand-flip them here:
+///  * [chevronForward] = chevron_right (renders pointing LEFT in RTL) → next
+///  * [chevronBack]    = chevron_left  (renders pointing RIGHT in RTL) → prev
+///  * [back]           = arrow_back    (renders pointing RIGHT in RTL)
+/// Diagonal compass icons ([north_east] etc.) are NOT mirrored by Flutter, so
+/// the RTL-correct diagonals are chosen explicitly below.
 class Hi {
   Hi._();
 
@@ -21,13 +26,17 @@ class Hi {
   static const AppIconData close = Icons.close_rounded;
   static const AppIconData search = Icons.search_rounded;
   static const AppIconData back = Icons.arrow_back_rounded;
-  static const AppIconData chevronForward = Icons.chevron_left_rounded;
-  static const AppIconData chevronBack = Icons.chevron_right_rounded;
+  // Material chevrons self-mirror in RTL: chevron_right renders "‹" (points
+  // left = forward), chevron_left renders "›" (points right = back).
+  static const AppIconData chevronForward = Icons.chevron_right_rounded;
+  static const AppIconData chevronBack = Icons.chevron_left_rounded;
   static const AppIconData chevronDown = Icons.keyboard_arrow_down_rounded;
   static const AppIconData arrowUp = Icons.arrow_upward_rounded;
   static const AppIconData arrowDown = Icons.arrow_downward_rounded;
-  static const AppIconData arrowUpRight = Icons.north_east_rounded;
-  static const AppIconData arrowDownLeft = Icons.south_west_rounded;
+  // Diagonals are not auto-mirrored: in RTL "up + forward" is up-left (↖) and
+  // "down + backward" is down-right (↘).
+  static const AppIconData arrowUpRight = Icons.north_west_rounded;
+  static const AppIconData arrowDownLeft = Icons.south_east_rounded;
   static const AppIconData externalLink = Icons.open_in_new_rounded;
 
   // ---- people -------------------------------------------------------------

@@ -109,7 +109,7 @@ void main() {
     PathProviderPlatform.instance = _FakePaths(dir.path);
     SharedPreferences.setMockInitialValues({});
     final loader = FontLoader('Vazirmatn');
-    for (final w in ['Light', 'Regular', 'Medium', 'SemiBold', 'Bold']) {
+    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
       loader.addFont(rootBundle.load('assets/fonts/Vazirmatn-$w.ttf'));
     }
     await loader.load();
